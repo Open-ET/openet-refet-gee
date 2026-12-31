@@ -30,13 +30,15 @@ def air_pressure(elev, method='asce'):
         101.3 * (((293.15 - 0.0065 * elev) / 293.15) ** (9.80665 / (0.0065 * 286.9)))
 
     """
-    if method == 'asce':
+    if method.lower() == 'asce':
         return elev.multiply(-0.0065).add(293).divide(293).pow(5.26).multiply(101.3)
-    elif method == 'refet':
+    elif method.lower() == 'refet':
         return (
             elev.multiply(-0.0065).add(293).divide(293)
             .pow(9.8 / (0.0065 * 286.9)).multiply(101.3)
         )
+    else:
+        raise ValueError('Method must be "asce" or "refet"')
 
 
 def sat_vapor_pressure(temperature):
@@ -84,13 +86,15 @@ def es_slope(tmean, method='asce'):
     4098 * 0.6108 * exp(17.27 * T / (T + 237.3)) / ((T + 237.3) ** 2))
 
     """
-    if method == 'refet':
+    if method.lower() == 'refet':
         return sat_vapor_pressure(tmean).multiply(4098.0).divide(tmean.add(237.3).pow(2))
-    elif method == 'asce':
+    elif method.lower() == 'asce':
         return (
             tmean.add(237.3).pow(-1).multiply(tmean).multiply(17.27).exp()
             .multiply(2503.0).divide(tmean.add(237.3).pow(2))
         )
+    else:
+        raise ValueError('Method must be "asce" or "refet"')
 
 
 def actual_vapor_pressure(q, pair):
@@ -223,10 +227,12 @@ def declination(doy, method='asce'):
         delta = 0.409 * sin((2 * pi * doy / 365) - 1.39)
 
     """
-    if method == 'asce':
+    if method.lower() == 'asce':
         delta = doy_fraction(doy).subtract(1.39).sin().multiply(0.409)
-    else:
+    elif method.lower() == 'refet':
         delta = doy.add(284).multiply(2 * math.pi / 365).sin().multiply(23.45 * (math.pi / 180))
+    else:
+        raise ValueError('Method must be "asce" or "refet"')
 
     return delta
 
@@ -413,12 +419,14 @@ def ra_daily(lat, doy, method='asce'):
         .add(lat.cos().multiply(delta.cos()).multiply(omegas.sin()))
     )
 
-    if method == 'asce':
+    if method.lower() == 'asce':
         # (24. / math.pi) * 4.92 * dr(doy) * theta
         ra = theta.multiply(dr(doy)).multiply((24. / math.pi) * 4.92)
-    else:
+    elif method.lower() == 'refet':
         # ra = (24. / math.pi) * (1367 * 0.0036) * dr(doy) * theta
         ra = theta.multiply(dr(doy)).multiply((24. / math.pi) * (1367 * 0.0036))
+    else:
+        raise ValueError('Method must be "asce" or "refet"')
 
     return ra
 
@@ -467,10 +475,12 @@ def ra_hourly(lat, lon, doy, time_mid, method='asce'):
         omega2.subtract(omega1).multiply(lat.sin()).multiply(delta.sin())
         .add(lat.cos().multiply(delta.cos()).multiply(omega2.sin().subtract(omega1.sin())))
     )
-    if method == 'asce':
+    if method.lower() == 'asce':
         ra = theta.multiply(dr(doy)).multiply((12. / math.pi) * 4.92)
-    else:
+    elif method.lower() == 'refet':
         ra = theta.multiply(dr(doy)).multiply((12. / math.pi) * (1367 * 0.0036))
+    else:
+        raise ValueError('Method must be "asce" or "refet"')
 
     return ra
 
