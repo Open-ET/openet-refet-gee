@@ -14,7 +14,7 @@ import utils
 # Test hourly functions using actual RefET input/output files
 class HourlyData():
     """Setup hourly validation data from Fallon AgriMet station"""
-    val_ws = os.path.join(os.getcwd(), 'openet', 'refetgee', 'tests', 'data')
+    val_ws = os.path.join(os.path.dirname(__file__), 'data')
 
     csv_path = os.path.join(val_ws, 'FALN_Agrimet_hourly_raw_2015.csv')
     out_path = os.path.join(val_ws, 'FALN_Agrimet_hourly_raw_2015.out')
@@ -147,7 +147,7 @@ def test_refet_hourly_func_output(hourly_params):
     expected = inputs.pop('expected')
 
     # Set primary input variables as constant images
-    adj_inputs = {}
+    adj_inputs = {'method': 'refet'}
     for k, v in inputs.items():
         if k == 'rso_type':
             adj_inputs[k] = v

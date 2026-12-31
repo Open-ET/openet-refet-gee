@@ -14,7 +14,7 @@ import utils
 # Test daily functions using actual RefET input/output files
 class DailyData():
     """Setup daily validation data from Fallon AgriMet station"""
-    val_ws = os.path.join(os.getcwd(), 'openet', 'refetgee', 'tests', 'data')
+    val_ws = os.path.join(os.path.dirname(__file__), 'data')
 
     csv_path = os.path.join(val_ws, 'FALN_Agrimet_daily_raw_2015.csv')
     out_path = os.path.join(val_ws, 'FALN_Agrimet_daily_raw_2015.out')
@@ -131,7 +131,7 @@ def test_refet_daily_output(daily_params):
     diff = 0.05 if expected >= 10.0 else 0.008
 
     # Set primary input variables as constant images
-    adj_inputs = {}
+    adj_inputs = {'method': 'refet'}
     for k, v in inputs.items():
         if k == 'rso_type':
             adj_inputs[k] = v

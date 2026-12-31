@@ -8,7 +8,7 @@ def get_info(ee_obj, max_retries=4):
     """Make an exponential back off getInfo call on an Earth Engine object"""
     # output = ee_obj.getInfo()
     output = None
-    for i in range(1, max_retries):
+    for i in range(1, max_retries + 1):
         try:
             output = ee_obj.getInfo()
         except ee.ee_exception.EEException as e:
@@ -59,6 +59,6 @@ def point_image_value(image, xy, scale=1, proj=None):
         rr_params['crsTransform'] = ee.List(
             ee.Dictionary(ee.Algorithms.Describe(proj)).get('transform')
         )
-    del rr_params['scale']
+        del rr_params['scale']
 
     return get_info(ee.Image(image).reduceRegion(**rr_params))

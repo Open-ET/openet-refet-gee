@@ -28,14 +28,22 @@ The raw input data is available `here <https://www.usbr.gov/pn-bin/daily.pl?stat
     tdew_c = (57.26 - 32) * (5.0 / 9)                          # F -> C
     ea = 0.6108 * math.exp(17.27 * tdew_c / (tdew_c + 237.3))  # kPa
     rs = (674.07 * 0.041868)                                   # Langleys -> MJ m-2 d-1
-    uz = 4.80 * 0.44704                                        # mpg -> m s-1
+    uz = 4.80 * 0.44704                                        # mph -> m s-1
     lat = 39.4575                                              # degrees
 
     etr = openet.refetgee.Daily(
-        tmin=tmin_c, tmax=tmax_c, ea=ea, rs=rs, uz=uz, zw=3, elev=1208.5,
-        lat=lat, doy=182).etr.getInfo()
+        tmin=ee.Number(tmin_c),
+        tmax=ee.Number(tmax_c),
+        ea=ee.Number(ea),
+        rs=ee.Number(rs),
+        uz=ee.Number(uz),
+        zw=ee.Number(3),
+        elev=ee.Number(1208.5),
+        lat=ee.Number(lat),
+        doy=ee.Number(182),
+    ).etr.getInfo()
 
-    print('ETr: {:.2f} mm'.format(float(etr)))
+    print('ETr: {:.2f} mm'.format(float(etr['etr'])))
 
 Hourly
 ------
@@ -51,19 +59,27 @@ The raw input data is available `here <https://www.usbr.gov/pn-bin/instant.pl?st
     import openet.refetgee
 
     # Unit conversions
-    tmean_c = (91.80 - 32) * (5.0 / 9)           # F -> C
-    ea = 1.20                                    # kPa
-    rs = (61.16 * 0.041868)                      # Langleys -> MJ m-2 h-1
-    uz = 3.33 * 0.44704                          # mph -> m s-1
-    lat = 39.4575                                # degrees
-    lon = -118.77388                             # degrees
+    tmean_c = (91.80 - 32) * (5.0 / 9)  # F -> C
+    ea = 1.20                           # kPa
+    rs = (61.16 * 0.041868)             # Langleys -> MJ m-2 h-1
+    uz = 3.33 * 0.44704                 # mph -> m s-1
+    lat = 39.4575                       # degrees
+    lon = -118.77388                    # degrees
 
     etr = openet.refetgee.Hourly(
-        tmean=tmean_c, ea=ea, rs=rs, uz=uz, zw=3, elev=1208.5,
-        lat=lat, lon=lon, doy=182, time=18
+        tmean=ee.Number(tmean_c),
+        ea=ee.Number(ea),
+        rs=ee.Number(rs),
+        uz=ee.Number(uz),
+        zw=ee.Number(3),
+        elev=ee.Number(1208.5),
+        lat=ee.Number(lat),
+        lon=ee.Number(lon),
+        doy=ee.Number(182),
+        time=ee.Number(18),
     ).etr.getInfo()
 
-    print('ETr: {:.2f} mm'.format(float(etr)))
+    print('ETr: {:.2f} mm'.format(float(etr['etr'])))
 
 GRIDMET
 -------
@@ -86,12 +102,12 @@ A helper function for computing daily ETo and ETr for `GRIDMET <http://www.clima
 
     print('ETr: {:.2f} mm'.format(float(etr['etr'])))
 
-NLDAS
------
+NLDAS2
+------
 
-Helper functions for computing daily/hourly ETo/ETr for `NLDAS <https://ldas.gsfc.nasa.gov/nldas/NLDAS2forcing.php>`__ images are available.
+Helper functions for computing daily/hourly ETo/ETr for `NLDAS2 <https://ldas.gsfc.nasa.gov/nldas/NLDAS2forcing.php>`__ images are available.
 
-For the daily function, the NLDAS collection must be filtered to a single 24 hour period.
+For the daily function, the NLDAS2 collection must be filtered to a single 24 hour period.
 
 .. code-block:: console
 
@@ -129,7 +145,7 @@ For the daily function, the NLDAS collection must be filtered to a single 24 hou
 CFSv2
 -----
 
-A helper function for computing daily ETo and ETr for `CFSv2 <http://>`__ images is available.
+A helper function for computing daily ETo and ETr for `CFSv2 <https://cfs.ncep.noaa.gov/>`__ images is available.
 
 For the daily function, the CFSv2 collection must be filtered to a single 24 hour period.
 
@@ -152,7 +168,7 @@ For the daily function, the CFSv2 collection must be filtered to a single 24 hou
 RTMA
 -----
 
-Helper functions for computing daily/hourly ETo/ETr for `RTMA <https://>`__ images are available.
+Helper functions for computing daily/hourly ETo/ETr for `RTMA <https://www.nco.ncep.noaa.gov/pmb/products/rtma/>`__ images are available.
 
 For the daily function, the RTMA collection must be filtered to a single 24 hour period.
 
@@ -179,7 +195,7 @@ For the daily function, the RTMA collection must be filtered to a single 24 hour
 
     source_img = ee.Image('NOAA/NWS/RTMA/2015070120')
     etr = (
-        openet.refetgee.Hourly.nldas(source_img).etr
+        openet.refetgee.Hourly.rtma(source_img).etr
         .reduceRegion(reducer=ee.Reducer.first(),
                       geometry=ee.Geometry.Point(-118.77388, 39.4575),
                       scale=1000)
@@ -278,11 +294,11 @@ method    str                  | Calculation method
                                * 'asce' -- Calculations will follow ASCE-EWRI 2005 (default)
                                * 'refet' -- Calculations will follow RefET software
 
-rso_type  str                  | Override default clear sky solar radiation (Rso) calculation
-                               | Defaults to None if not set
+rso_type  str                  | Clear sky solar radiation (Rso) model
 
-                               * 'full' -- Full clear sky solar formulation (default)
+                               * None -- Rso type will be determined from "method" parameter (default)
                                * 'simple' -- Simplified clear sky solar formulation (Eq. 19)
+                               * 'full' -- Full clear sky solar formulation
                                * 'array' -- Read Rso values from "rso" function parameter
 
 rso       ee.Image, ee.Number  | Clear sky solar radiation [MJ m-2 day-1]

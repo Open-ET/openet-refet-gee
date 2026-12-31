@@ -476,56 +476,55 @@ def test_rso_daily_image_doy_number(
 
 
 # Rso Full Hourly
-def test_rso_hourly_default(ea=h_args['ea'], ra=h_args['ra'],
-                            pair=s_args['pair'], doy=h_args['doy'],
+def test_rso_hourly_default(ea=h_args['ea'], pair=s_args['pair'],
+                            ra=h_args['ra'], doy=h_args['doy'],
                             time_mid=h_args['time_mid'], lat=s_args['lat'],
                             lon=s_args['lon'], expected=h_args['rso_asce']):
     output = utils.get_info(calcs.rso_hourly(
-        ea=ee.Number(ea), ra=ee.Number(ra), pair=ee.Number(pair),
+        ea=ee.Number(ea), pair=ee.Number(pair), ra=ee.Number(ra),
         doy=ee.Number(doy), time_mid=ee.Number(time_mid), lat=ee.Number(lat),
         lon=ee.Number(lon),
     ))
     assert float(output) == pytest.approx(expected)
 
-def test_rso_hourly_asce(ea=h_args['ea'], ra=h_args['ra'], pair=s_args['pair'],
+def test_rso_hourly_asce(ea=h_args['ea'], pair=s_args['pair'], ra=h_args['ra'],
                          doy=h_args['doy'], time_mid=h_args['time_mid'],
                          lat=s_args['lat'], lon=s_args['lon'],
                          expected=h_args['rso_asce']):
     output = utils.get_info(calcs.rso_hourly(
-        ea=ee.Number(ea), ra=ee.Number(ra), pair=ee.Number(pair),
+        ea=ee.Number(ea), pair=ee.Number(pair), ra=ee.Number(ra),
         doy=ee.Number(doy), time_mid=ee.Number(time_mid), lat=ee.Number(lat),
         lon=ee.Number(lon), method='asce',
     ))
     assert float(output) == pytest.approx(expected)
 
-def test_rso_hourly_refet(ea=h_args['ea'], ra=h_args['ra'],
-                          pair=s_args['pair'], doy=h_args['doy'],
+def test_rso_hourly_refet(ea=h_args['ea'], pair=s_args['pair'],
+                          ra=h_args['ra'], doy=h_args['doy'],
                           time_mid=h_args['time_mid'], lat=s_args['lat'],
                           lon=s_args['lon'], expected=h_args['rso']):
     output = utils.get_info(calcs.rso_hourly(
-        ea=ee.Number(ea), ra=ee.Number(ra), pair=ee.Number(pair),
+        ea=ee.Number(ea), pair=ee.Number(pair), ra=ee.Number(ra),
         doy=ee.Number(doy), time_mid=ee.Number(time_mid),
         lat=ee.Number(lat), lon=ee.Number(lon), method='refet',
     ))
     assert float(output) == pytest.approx(expected)
 
-def test_rso_hourly_position(ea=h_args['ea'], ra=h_args['ra'],
-                             pair=s_args['pair'], doy=h_args['doy'],
+def test_rso_hourly_position(ea=h_args['ea'], pair=s_args['pair'],
+                             ra=h_args['ra'], doy=h_args['doy'],
                              time_mid=h_args['time_mid'], lat=s_args['lat'],
                              lon=s_args['lon'], expected=h_args['rso_asce']):
     output = utils.get_info(calcs.rso_hourly(
-        ee.Number(ea), ee.Number(ra), ee.Number(pair), ee.Number(doy),
+        ee.Number(ea), ee.Number(pair), ee.Number(ra), ee.Number(doy),
         ee.Number(time_mid), ee.Number(lat), ee.Number(lon)
     ))
     assert float(output) == pytest.approx(expected)
 
-def test_rso_hourly_image(ea=h_args['ea'], ra=h_args['ra'],
-                          pair=s_args['pair'],
+def test_rso_hourly_image(ea=h_args['ea'], pair=s_args['pair'], ra=h_args['ra'],
                           doy=h_args['doy'], time_mid=h_args['time_mid'],
                           lat=s_args['lat'], lon=s_args['lon'],
                           expected=h_args['rso_asce']):
     output = utils.constant_image_value(calcs.rso_hourly(
-        ea=ee.Image.constant(ea), ra=ee.Image.constant(ra), pair=ee.Number(pair),
+        ea=ee.Image.constant(ea), pair=ee.Number(pair), ra=ee.Image.constant(ra),
         doy=ee.Number(doy), time_mid=ee.Number(time_mid), lat=ee.Number(lat),
         lon=ee.Number(lon),
     ))

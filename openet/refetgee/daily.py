@@ -52,8 +52,8 @@ class Daily():
         rso_type : {None (default), 'full' , 'simple', 'array'}, optional
             Specifies which clear sky solar radiation (Rso) model to use.
             * None -- Rso type will be determined from "method" parameter
-            * 'full' -- Full clear sky solar formulation
             * 'simple' -- Simplified clear sky solar formulation
+            * 'full' -- Full clear sky solar formulation
             * 'array' -- Read Rso values from "rso" function parameter
         rso : ee.Image, ee.Number, or None, optional
             Clear sky solar radiation [MJ m-2 day-1] (the default is None).
@@ -82,7 +82,7 @@ class Daily():
         if rso_type is None:
             pass
         elif rso_type.lower() not in ['simple', 'full', 'array']:
-            raise ValueError('rso_type must be None, "simple", "full", or "array')
+            raise ValueError('rso_type must be None, "simple", "full", or "array"')
         elif rso_type.lower() in 'array':
             # Check that rso is an ee.Image or ee.Number?
             pass
@@ -283,7 +283,7 @@ class Daily():
         )
 
         return (
-            self.es.subtract(self.ea).multiply(pt).multiply(tt)
+            self.vpd.multiply(pt).multiply(tt)
             .rename(['eto_fs2'])
             .set('system:time_start', self.time_start)
         )
@@ -323,19 +323,21 @@ class Daily():
             Wind speed height [m] (the default is 10).
         elev : ee.Image or ee.Number, optional
             Elevation image [m].  The standard GRIDMET elevation image
-            (projects/openet/assets/meteorology/gridmet/ancillary/elevation) will be used if not set.
+            (projects/openet/assets/meteorology/gridmet/ancillary/elevation)
+            will be used if not set.
         lat : ee.Image or ee.Number
-            Latitude image [degrees].  The latitude will be computed
-            dynamically using ee.Image.pixelLonLat() if not set.
+            Latitude image [degrees].  The standard GRIDMET latitude image
+            (projects/openet/assets/meteorology/gridmet/ancillary/latitude)
+            will be used if not set.
         method : {'asce' (default), 'refet'}, optional
             Specifies which calculation method to use.
             * 'asce' -- Calculations will follow ASCE-EWRI 2005.
             * 'refet' -- Calculations will follow RefET software.
-        rso_type : {None (default), 'full' , 'simple'}, optional
+        rso_type : {None (default), 'simple' , 'full'}, optional
             Specifies which clear sky solar radiation (Rso) model to use.
             * None -- Rso type will be determined from "method" parameter
-            * 'full' -- Full clear sky solar formulation
             * 'simple' -- Simplified clear sky solar formulation
+            * 'full' -- Full clear sky solar formulation
 
         Notes
         -----
@@ -383,19 +385,21 @@ class Daily():
             Wind speed height [m] (the default is 10).
         elev : ee.Image or ee.Number, optional
             Elevation image [m].  The standard GRIDMET elevation image
-            (projects/openet/assets/meteorology/gridmet/ancillary/elevation) will be used if not set.
+            (projects/openet/assets/meteorology/gridmet/ancillary/elevation)
+            will be used if not set.
         lat : ee.Image or ee.Number
-            Latitude image [degrees].  The latitude will be computed
-            dynamically using ee.Image.pixelLonLat() if not set.
+            Latitude image [degrees].  The standard GRIDMET latitude image
+            (projects/openet/assets/meteorology/gridmet/ancillary/latitude)
+            will be used if not set.
         method : {'asce' (default), 'refet'}, optional
             Specifies which calculation method to use.
             * 'asce' -- Calculations will follow ASCE-EWRI 2005.
             * 'refet' -- Calculations will follow RefET software.
-        rso_type : {None (default), 'full' , 'simple'}, optional
+        rso_type : {None (default), 'simple' , 'full'}, optional
             Specifies which clear sky solar radiation (Rso) model to use.
             * None -- Rso type will be determined from "method" parameter
-            * 'full' -- Full clear sky solar formulation
             * 'simple' -- Simplified clear sky solar formulation
+            * 'full' -- Full clear sky solar formulation
 
         Notes
         -----
@@ -420,7 +424,7 @@ class Daily():
             # TODO: should we use gridmet elev? maca grid is shifted
             elev = ee.Image('projects/openet/assets/meteorology/gridmet/ancillary/elevation')
         if lat is None:
-            elev = ee.Image('projects/openet/assets/meteorology/gridmet/ancillary/latitude')
+            lat = ee.Image('projects/openet/assets/meteorology/gridmet/ancillary/latitude')
 
         def wind_magnitude(input_img):
             """Compute daily wind magnitude from vectors"""
@@ -470,11 +474,11 @@ class Daily():
             Specifies which calculation method to use.
             * 'asce' -- Calculations will follow ASCE-EWRI 2005.
             * 'refet' -- Calculations will follow RefET software.
-        rso_type : {None (default), 'full' , 'simple'}, optional
+        rso_type : {None (default), 'simple' , 'full'}, optional
             Specifies which clear sky solar radiation (Rso) model to use.
             * None -- Rso type will be determined from "method" parameter
-            * 'full' -- Full clear sky solar formulation
             * 'simple' -- Simplified clear sky solar formulation
+            * 'full' -- Full clear sky solar formulation
 
         Notes
         -----
@@ -539,11 +543,11 @@ class Daily():
             Specifies which calculation method to use.
             * 'asce' -- Calculations will follow ASCE-EWRI 2005.
             * 'refet' -- Calculations will follow RefET software.
-        rso_type : {None (default), 'full' , 'simple'}, optional
+        rso_type : {None (default), 'simple' , 'full'}, optional
             Specifies which clear sky solar radiation (Rso) model to use.
             * None -- Rso type will be determined from "method" parameter
-            * 'full' -- Full clear sky solar formulation
             * 'simple' -- Simplified clear sky solar formulation
+            * 'full' -- Full clear sky solar formulation
 
         Notes
         -----
@@ -607,8 +611,8 @@ class Daily():
             Collection of RTMA hourly images for a single day from the
             collection NOAA/NWS/RTMA.
         rs : ee.Image, str, optional
-            Incoming solar radiation [MJ m-2 day-1].  The GRIDMET image for the
-            concurrent day will be used if not set.
+            Incoming solar radiation [MJ m-2 day-1].
+            The GRIDMET image for the concurrent day will be used if not set.
         zw : ee.Number, optional
             Wind speed height [m] (the default is 10).
         elev : ee.Image or ee.Number, optional
@@ -621,11 +625,11 @@ class Daily():
             Specifies which calculation method to use.
             * 'asce' -- Calculations will follow ASCE-EWRI 2005.
             * 'refet' -- Calculations will follow RefET software.
-        rso_type : {None (default), 'full' , 'simple'}, optional
+        rso_type : {None (default), 'simple' , 'full'}, optional
             Specifies which clear sky solar radiation (Rso) model to use.
             * None -- Rso type will be determined from "method" parameter
-            * 'full' -- Full clear sky solar formulation
             * 'simple' -- Simplified clear sky solar formulation
+            * 'full' -- Full clear sky solar formulation
 
         Notes
         -----
@@ -642,14 +646,14 @@ class Daily():
             pass
         elif isinstance(rs, ee.Number) or isinstance(rs, float) or isinstance(rs, int):
             rs = ee.Image.constant(rs)
-        elif (rs is None) or (rs.upper() == 'GRIDMET'):
+        elif (rs is None) or (isinstance(rs, str) and rs.upper() in ['GRIDMET']):
             rs_coll = (
                 ee.ImageCollection('IDAHO_EPSCOR/GRIDMET')
                 .filterDate(start_date, start_date.advance(1, 'day'))
                 .select(['srad'])
             )
             rs = ee.Image(rs_coll.first()).multiply(0.0864)
-        elif rs.upper() in ['NLDAS', 'NLDAS2', 'NLDAS-2']:
+        elif (isinstance(rs, str) and rs.upper() in ['NLDAS', 'NLDAS2', 'NLDAS-2']):
             rs_coll = (
                 ee.ImageCollection('NASA/NLDAS/FORA0125_H002')
                 .filterDate(start_date, start_date.advance(1, 'day'))
@@ -718,11 +722,11 @@ class Daily():
             Specifies which calculation method to use.
             * 'asce' -- Calculations will follow ASCE-EWRI 2005.
             * 'refet' -- Calculations will follow RefET software.
-        rso_type : {None (default), 'full' , 'simple'}, optional
+        rso_type : {None (default), 'simple' , 'full'}, optional
             Specifies which clear sky solar radiation (Rso) model to use.
             * None -- Rso type will be determined from "method" parameter
-            * 'full' -- Full clear sky solar formulation
             * 'simple' -- Simplified clear sky solar formulation
+            * 'full' -- Full clear sky solar formulation
 
         Notes
         -----
@@ -795,11 +799,11 @@ class Daily():
             Specifies which calculation method to use.
             * 'asce' -- Calculations will follow ASCE-EWRI 2005.
             * 'refet' -- Calculations will follow RefET software.
-        rso_type : {None (default), 'full' , 'simple'}, optional
+        rso_type : {None (default), 'simple' , 'full'}, optional
             Specifies which clear sky solar radiation (Rso) model to use.
             * None -- Rso type will be determined from "method" parameter
-            * 'full' -- Full clear sky solar formulation
             * 'simple' -- Simplified clear sky solar formulation
+            * 'full' -- Full clear sky solar formulation
         fill_edge_cells : int, optional
             Fill any masked pixels within a buffer of the cells count.
             This will fill in small holes and cells along the coasts.
@@ -813,6 +817,7 @@ class Daily():
         """
         input_coll = ee.ImageCollection(input_coll)
         start_date = ee.Date(ee.Image(input_coll.first()).get('system:time_start'))
+        # proj = input_coll.first().select([0]).projection()
 
         if zw is None:
             zw = ee.Number(10)

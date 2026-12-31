@@ -157,7 +157,7 @@ def test_refet_hourly_refet_method_eto():
         ['short', h_args['eto_refet']],
     ]
 )
-def test_refet_daily_etsz(surface, expected):
+def test_refet_hourly_etsz(surface, expected):
     refet = Hourly(
         tmean=ee.Image.constant(h_args['tmean']), ea=ee.Image.constant(h_args['ea']),
         rs=ee.Image.constant(h_args['rs']), uz=ee.Image.constant(h_args['uz']),
@@ -281,6 +281,8 @@ def test_refet_hourly_era5_land_fill_edge_cells():
     assert output['etr'] is None
     output = utils.point_image_value(Hourly.era5_land(input_img, fill_edge_cells=1).etr, xy=[0.0, 50.6], proj=proj)
     assert output['etr'] is None
+    # TODO: Check if this test is checking the right xy for the buffer distance
+    #   The same test in test_daily is checking [0.0, 50.6]
     output = utils.point_image_value(Hourly.era5_land(input_img, fill_edge_cells=2).etr, xy=[0.0, 50.7], proj=proj)
     assert output['etr'] is not None
 

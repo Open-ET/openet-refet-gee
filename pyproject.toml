@@ -27,7 +27,7 @@ build-backend = "setuptools.build_meta"
 
 [project.optional-dependencies]
 test = [
-    "pytest", "pandas",
+    "pytest", "pandas", "numpy",
 ]
 
 [tool.setuptools.packages.find]

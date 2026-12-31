@@ -106,8 +106,8 @@ class Hourly():
         self.es_slope = calcs.es_slope(self.tmean, method)
 
         # Vapor pressure deficit
-        self.vpd = self.es.subtract(self.ea)
-        # self.vpd = calcs.vpd(es=self.es, ea=self.ea)
+        self.vpd = calcs.vpd(es=self.es, ea=self.ea)
+        # self.vpd = self.es.subtract(self.ea)
 
         # Extraterrestrial radiation
         time_mid = self.time.add(0.5)
@@ -118,7 +118,7 @@ class Hourly():
             self.rso = calcs.rso_simple(ra=self.ra, elev=self.elev)
         elif method == 'refet':
             self.rso = calcs.rso_hourly(
-                ea=self.ea, ra=self.ra, pair=self.pair, doy=self.doy,
+                ea=self.ea, pair=self.pair, ra=self.ra, doy=self.doy,
                 time_mid=time_mid, lat=self.lat, lon=self.lon, method=method,
             )
 
@@ -327,7 +327,8 @@ class Hourly():
             pass
         elif isinstance(rs, ee.Number) or isinstance(rs, float) or isinstance(rs, int):
             rs = ee.Image.constant(rs)
-        elif (rs is None) or ((rs is str) and (rs.upper() in ['NLDAS', 'NLDAS2', 'NLDAS-2'])):
+        elif ((rs is None)
+              or (isinstance(rs, str) and (rs.upper() in ['NLDAS', 'NLDAS2', 'NLDAS-2']))):
             rs = (
                 ee.ImageCollection('NASA/NLDAS/FORA0125_H002')
                 .filterDate(start_date, start_date.advance(30, 'minute'))

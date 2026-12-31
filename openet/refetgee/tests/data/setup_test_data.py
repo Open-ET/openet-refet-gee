@@ -1,5 +1,4 @@
 import datetime as dt
-from future.standard_library import install_aliases
 install_aliases()
 
 from urllib.request import urlopen
@@ -10,7 +9,6 @@ station = 'FALN'
 year = 2015
 hourly_csv = '{}_Agrimet_hourly_raw_{}.csv'.format(station, year)
 daily_csv = '{}_Agrimet_daily_raw_{}.csv'.format(station, year)
-
 
 
 # Retrieve the data from the Agrimet site
@@ -52,7 +50,6 @@ print('Writing raw hourly data')
 with open(hourly_csv, 'w') as f:
     for line in hourly_list:
         f.write(line + '\n')
-
 
 
 # Retrieve the data from the Agrimet site

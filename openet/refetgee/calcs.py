@@ -126,7 +126,7 @@ def specific_humidity(ea, pair):
     Parameters
     ----------
     ea : ee.Image or ee.Number
-        Specific humidity [kPa].
+        Vapor pressure [kPa].
     pair : ee.Image or ee.Number
         Air pressure [kPa].
 
@@ -531,17 +531,17 @@ def rso_daily(ea, pair, ra, doy, lat):
     return kb.add(kd).multiply(ra)
 
 
-def rso_hourly(ea, ra, pair, doy, time_mid, lat, lon, method='asce'):
+def rso_hourly(ea, pair, ra, doy, time_mid, lat, lon, method='asce'):
     """Full hourly clear sky solar radiation formulation (Appendix D)
 
     Parameters
     ----------
     ea : ee.Image or ee.Number
         Actual vapor pressure [kPa].
-    ra : ee.Image or ee.Number
-        Extraterrestrial radiation [MJ m-2 h-1].
     pair : ee.Image or ee.Number
         Air pressure [kPa].
+    ra : ee.Image or ee.Number
+        Extraterrestrial radiation [MJ m-2 h-1].
     doy : ee.Image or ee.Number
         Day of year.
     time_mid : ee.Image or ee.Number
@@ -775,7 +775,7 @@ def rn(rs, rnl):
 
     Notes
     -----
-    rnl = 0.77 * rs - rnl
+    rn = 0.77 * rs - rnl
 
     """
     # Calculation is intentionally being made from Rnl (which is computed from temperature)
