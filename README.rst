@@ -341,7 +341,6 @@ Modules needed to run the test suite:
 
  * `pandas <http://pandas.pydata.org>`__
  * `pytest <https://docs.pytest.org/en/latest/>`__
- * `pytz <http://pythonhosted.org/pytz/>`__
 
 References
 ==========
@@ -350,7 +349,7 @@ References
  | ASCE-EWRI (2005). The ASCE standardized reference evapotranspiration equation.
  | `https://ascelibrary.org/doi/book/10.1061/9780784408056 <https://ascelibrary.org/doi/book/10.1061/9780784408056>`__
 
-.. |build| image:: https://github.com/Open-ET/openet-refet-gee/workflows/build/badge.svg
+.. |build| image:: https://github.com/Open-ET/openet-refet-gee/actions/workflows/tests.yml/badge.svg
    :alt: Build status
    :target: https://github.com/Open-ET/openet-refet-gee
 .. |version| image:: https://badge.fury.io/py/openet-refet-gee.svg

@@ -1,11 +1,10 @@
-import datetime as dt
+from datetime import datetime
 import os
 
 import ee
 import numpy as np
 import pandas as pd
 import pytest
-import pytz
 
 from openet.refetgee import Hourly
 import openet.refetgee.units as units
@@ -22,18 +21,14 @@ class HourlyData():
 
     # Read in the inputs CSV file using pandas
     csv_df = pd.read_csv(csv_path, engine='python', na_values='NO RECORD')
-    csv_df.rename(columns={'OB': 'TEMP', 'TP': 'TDEW', 'WS': 'WIND', 'SI': 'RS'}, inplace=True)
-    # AgriMet times are local with DST (this will drop one hour)
-    # DEADBEEF - Can't set timezone as variable in class?
-    csv_df['DATETIME'] = csv_df[['YEAR', 'MONTH', 'DAY', 'HOUR']].apply(
-        lambda x: pytz.timezone('US/Pacific').localize(dt.datetime(*x)), axis=1
-    )
+    csv_df = csv_df.rename(columns={'OB': 'TEMP', 'TP': 'TDEW', 'WS': 'WIND', 'SI': 'RS'})
+
+    local_dt = pd.to_datetime(csv_df[['YEAR', 'MONTH', 'DAY', 'HOUR']])
     # To match RefET IN2 values exactly, compute DOY using localtime (not UTC)
-    csv_df['DOY'] = csv_df['DATETIME'].apply(lambda x: int(x.strftime('%j')))
-    csv_df['DATETIME'] = csv_df['DATETIME'].apply(
-        lambda x: x.tz_convert('UTC').strftime('%Y-%m-%d %H:00')
-    )
-    csv_df.set_index('DATETIME', inplace=True, drop=True)
+    csv_df['DOY'] = local_dt.dt.day_of_year
+    # AgriMet times are local with DST (this may be off by an hour or drop an hour)
+    csv_df['DATETIME'] = ((local_dt + pd.Timedelta(hours=7)).dt.strftime('%Y-%m-%d %H:00'))
+    csv_df = csv_df.set_index('DATETIME', drop=True)
 
     # Convert inputs units
     csv_df['TEMP'] = units.f2c(csv_df['TEMP'])
@@ -52,19 +47,18 @@ class HourlyData():
     # in2_df = pd.read_table(in2_path, sep='\s+', skiprows=in2_start, header=[0, 1, 2])
     # # Flatten multi-row header
     # in2_df.columns = [' '.join(col).replace('-', '').strip() for col in in2_df.columns.values]
-    # in2_df.rename(
+    # in2_df = in2_df.rename(
     #     columns={'Year': 'YEAR', 'Mo': 'MONTH', 'Da': 'DAY', 'DoY': 'DOY', 'HrMn': 'HOUR'},
-    #     inplace=True,
     # )
     # in2_df['HOUR'] = (in2_df['HOUR'] / 100).astype(int)
     # # AgriMet times are local with DST (this will drop one hour)
     # in2_df['DATETIME'] = in2_df[['YEAR', 'MONTH', 'DAY', 'HOUR']].apply(
-    #     lambda x: pytz.timezone('US/Pacific').localize(dt.datetime(*x)), axis=1
+    #     lambda x: pytz.timezone('US/Pacific').localize(datetime(*x)), axis=1
     # )
     # in2_df['DATETIME'] = in2_df['DATETIME'].apply(
     #     lambda x: x.tz_convert('UTC').strftime('%Y-%m-%d %H:00')
     # )
-    # in2_df.set_index('DATETIME', inplace=True, drop=True)
+    # in2_df = in2_df.set_index('DATETIME', drop=True)
 
     # Identify the row number of the OUT data
     with open(out_path) as out_f:
@@ -75,24 +69,20 @@ class HourlyData():
         out_path, sep='\\s+', index_col=False,
         skiprows=list(range(out_start)) + [out_start + 1],
     )
-    out_df.rename(
+    out_df = out_df.rename(
         columns={
             'Yr': 'YEAR', 'Mo': 'MONTH', 'Day': 'DAY', 'HrMn': 'HOUR',
             'Tmax': 'TMAX', 'Tmin': 'TMIN', 'DewP': 'TDEW', 'Wind': 'WIND', 'Rs': 'RS',
         },
-        inplace=True,
     )
     out_df['HOUR'] = (out_df['HOUR'] / 100).astype(int)
-    # AgriMet times are local with DST (this will drop one hour)
-    out_df['DATETIME'] = out_df[['YEAR', 'MONTH', 'DAY', 'HOUR']].apply(
-        lambda x: pytz.timezone('US/Pacific').localize(dt.datetime(*x)), axis=1
+
+    # AgriMet times are local with DST (this may be off by an hour or drop an hour)
+    out_df['DATETIME'] = (
+        (pd.to_datetime(out_df[['YEAR', 'MONTH', 'DAY', 'HOUR']]) + pd.Timedelta(hours=7))
+        .dt.strftime('%Y-%m-%d %H:00')
     )
-    out_df['DATETIME'] = out_df['DATETIME'].apply(
-        lambda x: x.tz_convert('UTC').strftime('%Y-%m-%d %H:00')
-    )
-    # out_df['DATETIME'] = out_df[['YEAR', 'MONTH', 'DAY', 'HOUR']].apply(
-    #     lambda x: dt.datetime(*x).strftime('%Y-%m-%d %H:00'), axis=1)
-    out_df.set_index('DATETIME', inplace=True, drop=True)
+    out_df = out_df.set_index('DATETIME', drop=True)
 
     # Read the station properties from the IN2 file for now
     # The values should probably be read using a regular expression
@@ -119,7 +109,7 @@ class HourlyData():
         if float(csv_df.loc[test_date, 'RS']) <= 1.0:
             continue
 
-        test_dt = dt.datetime.strptime(test_date, '%Y-%m-%d %H:%M')
+        test_dt = datetime.strptime(test_date, '%Y-%m-%d %H:%M')
         # Can the surface type be parameterized inside pytest_generate_tests?
         for surface in ['ETr', 'ETo']:
             date_values = (

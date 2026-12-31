@@ -1,4 +1,4 @@
-import datetime as dt
+from datetime import datetime
 import os
 
 import ee
@@ -21,14 +21,13 @@ class DailyData():
 
     # Read in the inputs CSV file using pandas
     csv_df = pd.read_csv(csv_path, engine='python', na_values='NO RECORD')
-    csv_df.rename(
+    csv_df = csv_df.rename(
         columns={'MN': 'TMIN', 'MX': 'TMAX', 'YM': 'TDEW', 'UA': 'WIND', 'SR': 'RS'},
-        inplace=True,
     )
     csv_df['DATE'] = csv_df[['YEAR', 'MONTH', 'DAY']].apply(
-        lambda x: dt.datetime(*x).strftime('%Y-%m-%d'), axis=1
+        lambda x: datetime(*x).strftime('%Y-%m-%d'), axis=1
     )
-    csv_df.set_index('DATE', inplace=True, drop=True)
+    csv_df = csv_df.set_index('DATE', drop=True)
 
     # Convert inputs units
     csv_df['TMIN'] = units.f2c(csv_df['TMIN'])
@@ -46,13 +45,13 @@ class DailyData():
     # in2_start = [i for i, x in enumerate(in2_data) if x.startswith(' Mo Da Year ')][0]
     # # Read in the IN2 file using pandas
     # in2_df = pd.read_table(in2_path, sep='\s+', skiprows=in2_start, header=[0, 1, 2])
-    # in2_df.rename(
-    #     columns={'Year': 'YEAR', 'Mo': 'MONTH', 'Da': 'DAY', 'DoY': 'DOY'}, inplace=True
+    # in2_df = in2_df.rename(
+    #     columns={'Year': 'YEAR', 'Mo': 'MONTH', 'Da': 'DAY', 'DoY': 'DOY'}
     # )
     # in2_df['DATE'] = in2_df[['YEAR', 'MONTH', 'DAY']].apply(
-    #     lambda x: dt.datetime(*x).strftime('%Y-%m-%d'), axis=1
+    #     lambda x: datetime(*x).strftime('%Y-%m-%d'), axis=1
     # )
-    # in2_df.set_index('DATE', inplace=True, drop=True)
+    # in2_df = in2_df.set_index('DATE', drop=True)
 
     # Identify the row number of the OUT data
     with open(out_path) as out_f:
@@ -63,17 +62,18 @@ class DailyData():
         out_path, sep='\\s+', index_col=False,
         skiprows=list(range(out_start)) + [out_start + 1],
     )
-    out_df.rename(
+    print(out_df.head())
+    input('ENTER')
+    out_df = out_df.rename(
         columns={
             'Yr': 'YEAR', 'Mo': 'MONTH', 'Day': 'DAY', 'Tmax': 'TMAX', 'Tmin': 'TMIN',
             'Wind': 'WIND', 'Rs': 'RS', 'DewP': 'TDEW',
         },
-        inplace=True,
     )
     out_df['DATE'] = out_df[['YEAR', 'MONTH', 'DAY']].apply(
-        lambda x: dt.datetime(*x).strftime('%Y-%m-%d'), axis=1
+        lambda x: datetime(*x).strftime('%Y-%m-%d'), axis=1
     )
-    out_df.set_index('DATE', inplace=True, drop=True)
+    out_df = out_df.set_index('DATE', drop=True)
 
     # Read the station properties from the IN2 file for now
     # The values should probably be read using a regular expression
@@ -92,7 +92,7 @@ class DailyData():
         if not test_date.startswith('2015-07'):
             continue
 
-        test_dt = dt.datetime.strptime(test_date, '%Y-%m-%d')
+        test_dt = datetime.strptime(test_date, '%Y-%m-%d')
         # Can the surface type be parameterized inside pytest_generate_tests?
         for surface in ['ETr', 'ETo']:
             date_values = (
@@ -104,7 +104,7 @@ class DailyData():
             date_values.update({
                 'surface': surface.lower(),
                 'expected': out_df.loc[test_date, surface],
-                'doy': int(dt.datetime.strptime(test_date, '%Y-%m-%d').strftime('%j')),
+                'doy': int(datetime.strptime(test_date, '%Y-%m-%d').strftime('%j')),
                 'zw': zw,
                 'elev': elev,
                 'lat': lat,
