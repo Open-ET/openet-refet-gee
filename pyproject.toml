@@ -1,24 +1,21 @@
 [project]
 name = "openet-refet-gee"
-version = "0.7.2"
+version = "0.7.3"
 authors = [
   { name = "Charles Morton", email = "charles.morton@dri.edu" },
 ]
-# maintainers = [
-#   { name = "Charles Morton", email = "charles.morton@dri.edu" }
-# ]
 description = "Google Earth Engine based ASCE Standardized Reference Evapotranspiration Functions"
 readme = "README.rst"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 keywords = ["RefET", "OpenET", "Earth Engine", "evapotranspiration"]
-license = {text = "Apache-2.0"}
+license = "Apache-2.0"
+license-files = ["LICENSE.txt"]
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: Apache Software License",
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    "earthengine-api>=1.5.2",
+    "earthengine-api>=1.7.4",
 ]
 
 [project.urls]
