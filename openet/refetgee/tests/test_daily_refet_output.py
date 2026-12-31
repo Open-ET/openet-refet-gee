@@ -62,8 +62,6 @@ class DailyData():
         out_path, sep='\\s+', index_col=False,
         skiprows=list(range(out_start)) + [out_start + 1],
     )
-    print(out_df.head())
-    input('ENTER')
     out_df = out_df.rename(
         columns={
             'Yr': 'YEAR', 'Mo': 'MONTH', 'Day': 'DAY', 'Tmax': 'TMAX', 'Tmin': 'TMIN',
