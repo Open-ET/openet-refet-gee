@@ -323,7 +323,7 @@ class Daily():
             Wind speed height [m] (the default is 10).
         elev : ee.Image or ee.Number, optional
             Elevation image [m].  The standard GRIDMET elevation image
-            (projects/openet/assets/meteorology/gridmet/elevation) will be used if not set.
+            (projects/openet/assets/meteorology/gridmet/ancillary/elevation) will be used if not set.
         lat : ee.Image or ee.Number
             Latitude image [degrees].  The latitude will be computed
             dynamically using ee.Image.pixelLonLat() if not set.
@@ -350,9 +350,9 @@ class Daily():
         if zw is None:
             zw = ee.Number(10)
         if elev is None:
-            elev = ee.Image('projects/openet/assets/meteorology/gridmet/elevation')
+            elev = ee.Image('projects/openet/assets/meteorology/gridmet/ancillary/elevation')
         if lat is None:
-            lat = ee.Image('projects/openet/assets/meteorology/gridmet/latitude')
+            lat = ee.Image('projects/openet/assets/meteorology/gridmet/ancillary/latitude')
 
         return cls(
             tmax=input_img.select(['tmmx']).subtract(273.15),
@@ -383,7 +383,7 @@ class Daily():
             Wind speed height [m] (the default is 10).
         elev : ee.Image or ee.Number, optional
             Elevation image [m].  The standard GRIDMET elevation image
-            (projects/openet/assets/meteorology/gridmet/elevation) will be used if not set.
+            (projects/openet/assets/meteorology/gridmet/ancillary/elevation) will be used if not set.
         lat : ee.Image or ee.Number
             Latitude image [degrees].  The latitude will be computed
             dynamically using ee.Image.pixelLonLat() if not set.
@@ -418,9 +418,9 @@ class Daily():
             zw = ee.Number(10)
         if elev is None:
             # TODO: should we use gridmet elev? maca grid is shifted
-            elev = ee.Image('projects/openet/assets/meteorology/gridmet/elevation')
+            elev = ee.Image('projects/openet/assets/meteorology/gridmet/ancillary/elevation')
         if lat is None:
-            elev = ee.Image('projects/openet/assets/meteorology/gridmet/latitude')
+            elev = ee.Image('projects/openet/assets/meteorology/gridmet/ancillary/latitude')
 
         def wind_magnitude(input_img):
             """Compute daily wind magnitude from vectors"""
