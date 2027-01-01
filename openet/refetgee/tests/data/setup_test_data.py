@@ -1,5 +1,4 @@
 import datetime as dt
-install_aliases()
 
 from urllib.request import urlopen
 
@@ -34,7 +33,8 @@ hourly_list[0] = hourly_list[0].replace(station, '').replace('DATE', 'DATE,')
 # This will probably fail if there are missing values
 hourly_list = [
     ','.join([x.strip() for x in line.split(',')])
-    for line in hourly_list]
+    for line in hourly_list
+]
 
 # Change date to separate year, month, day columns
 # Change time to hour
@@ -43,7 +43,8 @@ for i, line in enumerate(hourly_list[1:]):
     line_dt = line.split(',')[0]
     hourly_list[i+1] = line.replace(
         line_dt,
-        dt.datetime.strptime(line_dt, '%m/%d/%Y %H:00').strftime('%Y,%m,%d,%H'))
+        dt.datetime.strptime(line_dt, '%m/%d/%Y %H:00').strftime('%Y,%m,%d,%H')
+    )
 
 # Write the raw data to a CSV file
 print('Writing raw hourly data')
@@ -74,7 +75,8 @@ daily_list[0] = daily_list[0].replace(station, '')
 # This will probably fail if there are missing values
 daily_list = [
     ','.join([x.strip() for x in line.split(',')])
-    for line in daily_list]
+    for line in daily_list
+]
 
 # Change date to separate year, month, day columns
 # Change time to hour
@@ -83,7 +85,8 @@ for i, line in enumerate(daily_list[1:]):
     line_dt = line.split(',')[0]
     daily_list[i+1] = line.replace(
         line_dt,
-        dt.datetime.strptime(line_dt, '%m/%d/%Y').strftime('%Y,%m,%d'))
+        dt.datetime.strptime(line_dt, '%m/%d/%Y').strftime('%Y,%m,%d')
+    )
 
 # Write the raw data to a CSV file
 print('Writing raw daily data')
