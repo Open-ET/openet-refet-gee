@@ -49,7 +49,7 @@ class Hourly():
         ea : ee.Image
             Actual vapor pressure [kPa].
         rs : ee.Image
-            Shortwave solar radiation [MJ m-2 hr-1].
+            Shortwave solar radiation [MJ m-2 h-1].
         uz : ee.Image
             Wind speed [m s-1].
         zw : ee.Number
@@ -80,7 +80,7 @@ class Hourly():
 
         Notes
         -----
-        Divide solar radiation values by 0.0036 to convert MJ m-2 hr-1 to W m-2.
+        Divide solar radiation values by 0.0036 to convert MJ m-2 h-1 to W m-2.
         Latitude & longitude units are degrees, not radians.
 
         References
@@ -281,7 +281,7 @@ class Hourly():
 
         Notes
         -----
-        Solar radiation is converted from W m-2 to MJ m-2 hour-1.
+        Solar radiation is converted from W m-2 to MJ m-2 h-1.
         Actual vapor pressure is computed from specific humidity and air
             pressure (from elevation).
 
@@ -324,7 +324,7 @@ class Hourly():
         input_img : ee.Image
             RTMA hourly image from the collection NOAA/NWS/RTMA.
         rs : ee.Image, ee.Number, str, optional
-            Incoming solar radiation [MJ m-2 hr-1].
+            Incoming solar radiation [MJ m-2 h-1].
             The NLDAS-2 image for the concurrent hour will be used if not set.
         zw : ee.Number, optional
             Wind speed height [m] (the default is 10).
@@ -344,7 +344,7 @@ class Hourly():
 
         Notes
         -----
-        Solar radiation is converted from W m-2 to MJ m-2 day-1.
+        NLDAS2 solar radiation is converted from W m-2 to MJ m-2 h-1.
         Actual vapor pressure is computed from specific humidity and air
             pressure (from elevation).
 
@@ -376,15 +376,24 @@ class Hourly():
         if lon is None:
             lon = ee.Image('projects/openet/assets/meteorology/rtma/ancillary/longitude')
 
+        # # Not computing wind speed from the components since wind speed is available
+        # def wind_magnitude(input_img):
+        #     """Compute hourly wind magnitude from vectors"""
+        #     return (
+        #         ee.Image(input_img.select(['UGRD'])).pow(2)
+        #         .add(ee.Image(input_img.select(['VGRD'])).pow(2))
+        #         .sqrt().rename(['WIND'])
+        #     )
+
         return cls(
             tmean=input_img.select(['TMP']),
             # Computing vapor pressure from specific humidity instead of dew point
-            ea=calcs.actual_vapor_pressure(pair=calcs.air_pressure(elev, method), q=input_img.select(['SPFH'])),
+            ea=calcs.actual_vapor_pressure(
+                pair=calcs.air_pressure(elev, method),
+                q=input_img.select(['SPFH'])),
             # ea=calcs.sat_vapor_pressure(input_img.select(['DPT'])),
             rs=rs,
-            # Using wind speed band directly instead of computing from components
             uz=input_img.select(['WIND']),
-            # uz=input_img.select(['UGRD']).pow(2).add(input_img.select(['VGRD']).pow(2)).sqrt(),
             zw=zw,
             elev=elev,
             lat=lat,
@@ -425,7 +434,7 @@ class Hourly():
         Notes
         -----
         Temperatures are converted from K to C.
-        Solar radiation is summed and converted from J m-2 to MJ m-2 hr-1.
+        Solar radiation is converted from J m-2 to MJ m-2 h-1.
         Actual vapor pressure is computed from dew point temperature.
 
         """
@@ -499,7 +508,7 @@ class Hourly():
         Notes
         -----
         Temperatures are converted from K to C.
-        Solar radiation is summed and converted from J m-2 to MJ m-2 hr-1.
+        Solar radiation is converted from J m-2 to MJ m-2 h-1.
         Actual vapor pressure is computed from dew point temperature.
 
         """

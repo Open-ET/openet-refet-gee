@@ -103,7 +103,7 @@ def actual_vapor_pressure(q, pair):
     Parameters
     ----------
     q : ee.Image or ee.Number
-        Specific humidity [kg/kg].
+        Specific humidity [kg kg-1].
     pair : ee.Image or ee.Number
         Air pressure [kPa].
 
@@ -133,7 +133,7 @@ def specific_humidity(ea, pair):
     Returns
     -------
     q : ee.Image or ee.Number
-        Specific humidity [kg/kg].
+        Specific humidity [kg kg-1].
 
     Notes
     -----
@@ -196,7 +196,7 @@ def doy_fraction(doy):
     Returns
     -------
     ee.Image or ee.Number
-        DOY fraction [radians].
+        DOY fraction [rad].
 
     """
     return doy.multiply(2.0 * math.pi / 365)
@@ -217,7 +217,7 @@ def declination(doy, method='asce'):
     Returns
     -------
     delta : ee.Image or ee.Number
-        Earth declination [radians].
+        Earth declination [rad].
 
     Notes
     -----
@@ -270,7 +270,7 @@ def seasonal_correction(doy):
     Returns
     ------
     ee.Image or ee.Number
-        Seasonal correction [hour]
+        Seasonal correction [h].
 
     Notes
     -----
@@ -290,16 +290,16 @@ def solar_time_rad(lon, time_mid, sc):
     Parameters
     ----------
     lon : ee.Image or ee.Number
-        Longitude [radians].
+        Longitude [rad].
     time_mid : ee.Image or ee.Number
-        UTC time at midpoint of period [hours].
+        UTC time at midpoint of period [h].
     sc : ee.Image or ee.Number
-        Seasonal correction [hours].
+        Seasonal correction [h].
 
     Returns
     -------
     ee.Image or ee.Number
-        Solar time [hours].
+        Solar time [h].
 
     Notes
     -----
@@ -319,12 +319,12 @@ def sha(solar_time):
     Parameters
     ----------
     solar_time : ee.Image or ee.Number
-        Solar time (i.e. noon is 0) [hours].
+        Solar time (i.e. noon is 0) [h].
 
     Returns
     -------
     omega : ee.Image or ee.Number
-        Hour angle [radians].
+        Hour angle [rad].
 
     """
     omega = solar_time.multiply(2 * math.pi / 24.0)
@@ -370,14 +370,14 @@ def sha_sunset(lat, delta):
     Parameters
     ----------
     lat : ee.Image or ee.Number
-        Latitude [radians].
+        Latitude [rad].
     delta : ee.Image or ee.Number
-        Earth declination [radians].
+        Earth declination [rad].
 
     Returns
     -------
     ee.Image or ee.Number
-        Sunset hour angle [radians].
+        Sunset hour angle [rad].
 
     Notes
     -----
@@ -393,7 +393,7 @@ def ra_daily(lat, doy, method='asce'):
     Parameters
     ----------
     lat : ee.Image or ee.Number
-        latitude [radians].
+        latitude [rad].
     doy : ee.Image or ee.Number
         Day of year.
     method : {'asce' (default), 'refet'}, optional
@@ -437,13 +437,13 @@ def ra_hourly(lat, lon, doy, time_mid, method='asce'):
     Parameters
     ----------
     lat : ee.Image or ee.Number
-        Latitude [radians].
+        Latitude [rad].
     lon : ee.Image or ee.Number
-        Longitude [radians].
+        Longitude [rad].
     doy : ee.Image or ee.Number
         Day of year.
     time_mid : ee.Image or ee.Number
-        UTC time at midpoint of period [hours].
+        UTC time at midpoint of period [h].
     method : {'asce' (default), 'refet'}, optional
         Calculation method:
         * 'asce' -- Calculations will follow ASCE-EWRI 2005 [1] equations.
@@ -545,7 +545,7 @@ def rso_hourly(ea, pair, ra, doy, time_mid, lat, lon, method='asce'):
     doy : ee.Image or ee.Number
         Day of year.
     time_mid : ee.Image or ee.Number
-        UTC time at midpoint of period [hours].
+        UTC time at midpoint of period [h].
     lat : ee.Image or ee.Number
         Latitude [rad].
     lon : ee.Image or ee.Number
@@ -650,7 +650,7 @@ def fcd_hourly(rs, rso, doy, time_mid, lat, lon, method='asce'):
     doy : ee.Image or ee.Number
         Day of year.
     time_mid : ee.Image or ee.Number
-        UTC time at midpoint of period [hours].
+        UTC time at midpoint of period [h].
     lat : ee.Image or ee.Number
         Latitude [rad].
     lon : ee.Image or ee.Number

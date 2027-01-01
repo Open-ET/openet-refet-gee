@@ -50,7 +50,7 @@ class Daily():
         ea : ee.Image
             Actual vapor pressure [kPa].
         rs : ee.Image
-            Incoming shortwave solar radiation [MJ m-2 day-1].
+            Incoming shortwave solar radiation [MJ m-2 d-1].
         uz : ee.Image
             Wind speed [m s-1].
         zw : ee.Number
@@ -72,7 +72,7 @@ class Daily():
             * 'full' -- Full clear sky solar formulation
             * 'array' -- Read Rso values from "rso" function parameter
         rso : ee.Image, ee.Number, or None, optional
-            Clear sky solar radiation [MJ m-2 day-1] (the default is None).
+            Clear sky solar radiation [MJ m-2 d-1] (the default is None).
             Only used if rso_type == 'array'.
         time_start : ee.Number, int, or None, optional
             Timestamp to set as the 'system:time_start' property on output
@@ -365,7 +365,7 @@ class Daily():
         Notes
         -----
         Temperatures are converted from K to C.
-        Solar radiation is converted from W m-2 to MJ m-2 day-1.
+        Solar radiation is converted from W m-2 to MJ m-2 d-1.
         Actual vapor pressure is computed from specific humidity (GRIDMET sph)
             and air pressure (from elevation).
 
@@ -428,7 +428,7 @@ class Daily():
         Notes
         -----
         Temperatures are converted from K to C.
-        Solar radiation is converted from W m-2 to MJ m-2 day-1.
+        Solar radiation is converted from W m-2 to MJ m-2 d-1.
         Actual vapor pressure is computed from specific humidity (MACA huss)
             and air pressure (from elevation).
         Wind speed from east and north vector components m s-1.
@@ -518,7 +518,7 @@ class Daily():
 
         Notes
         -----
-        Solar radiation is converted from W m-2 to MJ m-2 day-1.
+        Solar radiation is converted from W m-2 to MJ m-2 d-1.
         Actual vapor pressure is computed from specific humidity and air
             pressure (from elevation).
 
@@ -589,7 +589,7 @@ class Daily():
         Notes
         -----
         Temperatures are converted from K to C.
-        Solar radiation is converted from W m-2 to MJ m-2 day-1.
+        Solar radiation is converted from W m-2 to MJ m-2 d-1.
         Actual vapor pressure is computed from specific humidity and air
             pressure (from elevation).
 
@@ -649,7 +649,7 @@ class Daily():
             Collection of RTMA hourly images for a single day from the
             collection NOAA/NWS/RTMA.
         rs : ee.Image, str, optional
-            Incoming solar radiation [MJ m-2 day-1].
+            Incoming solar radiation [MJ m-2 d-1].
             The GRIDMET image for the concurrent day will be used if not set.
         zw : ee.Number, optional
             Wind speed height [m] (the default is 10).
@@ -671,7 +671,7 @@ class Daily():
 
         Notes
         -----
-        Solar radiation is converted from W m-2 to MJ m-2 day-1.
+        GRIDMET solar radiation is converted from W m-2 to MJ m-2 d-1.
         Actual vapor pressure is computed from specific humidity and air
             pressure (from elevation).
 
@@ -726,9 +726,7 @@ class Daily():
                 q=input_coll.select(['SPFH']).mean()
             ),
             rs=rs,
-            # Using wind speed directly instead of computing from components
             uz=input_coll.select(['WIND']).mean(),
-            # uz=ee.Image(ee.ImageCollection(input_coll.map(wind_magnitude)).mean())
             zw=zw,
             elev=elev,
             lat=lat,
@@ -770,7 +768,7 @@ class Daily():
         Notes
         -----
         Temperatures are converted from K to C.
-        Solar radiation is summed and converted from J m-2 to MJ m-2 day-1.
+        Solar radiation is summed and converted from J m-2 to MJ m-2 d-1.
         Actual vapor pressure is computed from dew point temperature.
 
         """
@@ -851,7 +849,7 @@ class Daily():
         Notes
         -----
         Temperatures are converted from K to C.
-        Solar radiation is summed and converted from J m-2 to MJ m-2 day-1.
+        Solar radiation is summed and converted from J m-2 to MJ m-2 d-1.
         Actual vapor pressure is computed from dew point temperature.
 
         """

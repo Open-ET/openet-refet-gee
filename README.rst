@@ -234,7 +234,7 @@ Required Parameters (hourly & daily)
 Variable    Type                 Description [units]
 ==========  ===================  ==============================================
 ea          ee.Image             Actual vapor pressure [kPa]
-rs          ee.Image             Incoming shortwave solar radiation [MJ m-2 day-1 or MJ m-2 hr-1]
+rs          ee.Image             Incoming shortwave solar radiation [MJ m-2 d-1 or MJ m-2 h-1]
 uz          ee.Image             Wind speed [m s-1]
 zw          ee.Number            Wind speed height [m]
 elev        ee.Image, ee.Number  Elevation [m]
@@ -293,7 +293,7 @@ rso_type    str                  | Clear sky solar radiation (Rso) model
                                  * 'full' -- Full clear sky solar formulation
                                  * 'array' -- Read Rso values from "rso" function parameter
 
-rso         ee.Image, ee.Number  | Clear sky solar radiation [MJ m-2 day-1]
+rso         ee.Image, ee.Number  | Clear sky solar radiation [MJ m-2 d-1]
 
                                  * Only needed if rso_type is 'array'
                                  * Defaults to None if not set
