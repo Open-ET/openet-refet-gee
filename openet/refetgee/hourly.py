@@ -68,7 +68,10 @@ class Hourly():
             Specifies which calculation method to use.
             * 'asce' -- Calculations will follow ASCE-EWRI 2005 [1].
             * 'refet' -- Calculations will follow RefET software.
-        time_start : ee.Number, optional
+        time_start : ee.Number, int, or None, optional
+            Timestamp to set as the 'system:time_start' property on output
+            images (the default is None).  If None, will be read from the
+            'system:time_start' property of `tmean`.
 
         Raises
         ------
@@ -93,7 +96,6 @@ class Hourly():
         else:
             self.time_start = ee.Image(tmean).get('system:time_start')
 
-        # Do these all need to be set onto self?
         self.tmean = tmean
         self.ea = ea
         self.rs = rs

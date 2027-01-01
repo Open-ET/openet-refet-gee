@@ -74,7 +74,10 @@ class Daily():
         rso : ee.Image, ee.Number, or None, optional
             Clear sky solar radiation [MJ m-2 day-1] (the default is None).
             Only used if rso_type == 'array'.
-        time_start : ee.Number, optional
+        time_start : ee.Number, int, or None, optional
+            Timestamp to set as the 'system:time_start' property on output
+            images (the default is None).  If None, will be read from the
+            'system:time_start' property of `tmin`.
 
         Raises
         ------
@@ -109,7 +112,6 @@ class Daily():
         else:
             self.time_start = ee.Image(tmin).get('system:time_start')
 
-        # Do these all need to be set onto self?
         self.tmax = tmax
         self.tmin = tmin
         self.ea = ea

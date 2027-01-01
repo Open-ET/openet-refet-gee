@@ -103,12 +103,12 @@ A helper function for computing daily ETo and ETr for `GRIDMET <http://www.clima
 
     print('ETr: {:.2f} mm'.format(float(etr['etr'])))
 
-NLDAS2
-------
+NLDAS-2
+-------
 
-Helper functions for computing daily/hourly ETo/ETr for `NLDAS2 <https://ldas.gsfc.nasa.gov/nldas/NLDAS2forcing.php>`__ images are available.
+Helper functions for computing daily/hourly ETo/ETr for `NLDAS-2 <https://ldas.gsfc.nasa.gov/nldas/NLDAS2forcing.php>`__ images are available.
 
-For the daily function, the NLDAS2 collection must be filtered to a single 24 hour period.
+For the daily function, the NLDAS-2 collection must be filtered to a single 24 hour period.
 
 .. code-block:: console
 
@@ -230,63 +230,75 @@ Input Parameters
 Required Parameters (hourly & daily)
 ------------------------------------
 
-========  ===================  =================================================
-Variable  Type                 Description [units]
-========  ===================  =================================================
-ea        ee.Image             Actual vapor pressure [kPa]
-rs        ee.Image             Incoming shortwave solar radiation [MJ m-2 day-1]
-uz        ee.Image             Wind speed [m s-1]
-zw        ee.Number            Wind speed height [m]
-elev      ee.Image, ee.Number  Elevation [m]
-lat       ee.Image, ee.Number  Latitude [degrees]
-doy       ee.Image, ee.Number  Day of year
-========  ===================  =================================================
+==========  ===================  ==============================================
+Variable    Type                 Description [units]
+==========  ===================  ==============================================
+ea          ee.Image             Actual vapor pressure [kPa]
+rs          ee.Image             Incoming shortwave solar radiation [MJ m-2 day-1 or MJ m-2 hr-1]
+uz          ee.Image             Wind speed [m s-1]
+zw          ee.Number            Wind speed height [m]
+elev        ee.Image, ee.Number  Elevation [m]
+lat         ee.Image, ee.Number  Latitude [degrees]
+doy         ee.Image, ee.Number  Day of year
+==========  ===================  ==============================================
 
 Required Daily Parameters
 -------------------------
 
-========  ===================  =================================================
-Variable  Type                 Description [units]
-========  ===================  =================================================
-tmin      ee.Image             Minimum daily temperature [C]
-tmax      ee.Image             Maximum daily temperature [C]
-========  ===================  =================================================
+==========  ===================  ==============================================
+Variable    Type                 Description [units]
+==========  ===================  ==============================================
+tmin        ee.Image             Minimum daily temperature [C]
+tmax        ee.Image             Maximum daily temperature [C]
+==========  ===================  ==============================================
 
 Required Hourly Parameters
 --------------------------
 
-========  ===================  =================================================
-Variable  Type                 Description [units]
-========  ===================  =================================================
-tmean     ee.Image             Average hourly temperature [C]
-lon       ee.Image, ee.Number  Longitude [degrees]
-time      ee.Number            UTC hour at start of time period
-========  ===================  =================================================
+==========  ===================  ==============================================
+Variable    Type                 Description [units]
+==========  ===================  ==============================================
+tmean       ee.Image             Average hourly temperature [C]
+lon         ee.Image, ee.Number  Longitude [degrees]
+time        ee.Number            UTC hour at start of time period
+==========  ===================  ==============================================
 
-Optional Parameters
--------------------
+Optional Parameters (hourly & daily)
+------------------------------------
 
-========  ===================  ====================================================
-Variable  Type                 Description [units]
-========  ===================  ====================================================
-method    str                  | Calculation method
+==========  ===================  =============================================
+Variable    Type                 Description [units]
+==========  ===================  =============================================
+method      str                  | Calculation method
 
-                               * 'asce' -- Calculations will follow ASCE-EWRI 2005 (default)
-                               * 'refet' -- Calculations will follow RefET software
+                                 * 'asce' -- Calculations will follow ASCE-EWRI 2005 (default)
+                                 * 'refet' -- Calculations will follow RefET software
 
-rso_type  str                  | Clear sky solar radiation (Rso) model
+time_start  ee.Number, int       | Output image 'system:time_start' timestamp [ms since Unix epoch]
 
-                               * None -- Rso type will be determined from "method" parameter (default)
-                               * 'simple' -- Simplified clear sky solar formulation (Eq. 19)
-                               * 'full' -- Full clear sky solar formulation
-                               * 'array' -- Read Rso values from "rso" function parameter
+                                 * Defaults to 'system:time_start' from tmin (daily) or tmean (hourly)
 
-rso       ee.Image, ee.Number  | Clear sky solar radiation [MJ m-2 day-1]
+==========  ===================  =============================================
 
-                               * Only needed if rso_type is 'array'
-                               * Defaults to None if not set
+Optional Daily Parameters
+-------------------------
 
-========  ===================  ====================================================
+==========  ===================  =============================================
+Variable    Type                 Description [units]
+==========  ===================  =============================================
+rso_type    str                  | Clear sky solar radiation (Rso) model
+
+                                 * None -- Rso type will be determined from "method" parameter (default)
+                                 * 'simple' -- Simplified clear sky solar formulation (Eq. 19)
+                                 * 'full' -- Full clear sky solar formulation
+                                 * 'array' -- Read Rso values from "rso" function parameter
+
+rso         ee.Image, ee.Number  | Clear sky solar radiation [MJ m-2 day-1]
+
+                                 * Only needed if rso_type is 'array'
+                                 * Defaults to None if not set
+
+==========  ===================  =============================================
 
 Issues
 ======
