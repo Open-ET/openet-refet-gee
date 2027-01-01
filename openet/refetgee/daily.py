@@ -194,19 +194,22 @@ class Daily():
     @lazy_property
     def eto(self):
         """Short (grass) reference surface"""
-        self.cn = 900
-        self.cd = 0.34
-        return ee.Image(self._etsz().rename(['eto']).set('system:time_start', self.time_start))
+        return ee.Image(self._etsz(cn=900, cd=0.34).rename(['eto']).set('system:time_start', self.time_start))
 
     @lazy_property
     def etr(self):
         """Tall (alfalfa) reference surface"""
-        self.cn = 1600
-        self.cd = 0.38
-        return ee.Image(self._etsz().rename(['etr']).set('system:time_start', self.time_start))
+        return ee.Image(self._etsz(cn=1600, cd=0.38).rename(['etr']).set('system:time_start', self.time_start))
 
-    def _etsz(self):
+    def _etsz(self, cn, cd):
         """Daily reference ET (Eq. 1)
+
+        Parameters
+        ----------
+        cn : float or ee.Number
+            Numerator constant for reference surface [K mm s3 Mg-1 d-1].
+        cd : float or ee.Number
+            Denominator constant for reference surface [s m-1].
 
         Returns
         -------
@@ -216,16 +219,16 @@ class Daily():
         """
         return (
             self.tmean.add(273).pow(-1)
-            .multiply(self.u2).multiply(self.vpd).multiply(self.cn).multiply(self.psy)
+            .multiply(self.u2).multiply(self.vpd).multiply(cn).multiply(self.psy)
             .add(self.es_slope.multiply(self.rn).multiply(0.408))
-            .divide(self.u2.multiply(self.cd).add(1).multiply(self.psy).add(self.es_slope))
+            .divide(self.u2.multiply(cd).add(1).multiply(self.psy).add(self.es_slope))
         )
         # # CGM - Intentionally leaving expression form of calculation here for reference
         # return self.tmin.expression(
         #     '((0.408 * es_slope * rn) + (psy * cn * u2 * vpd / (tmean + 273))) / '
         #     '(es_slope + psy * (cd * u2 + 1))',
         #     {
-        #         'cd': self.cd, 'cn': self.cn, 'es_slope': self.es_slope,
+        #         'cd': cd, 'cn': cn, 'es_slope': self.es_slope,
         #         'psy': self.psy, 'rn': self.rn, 'tmean': self.tmean,
         #         'u2': self.u2, 'vpd': self.vpd,
         #     }

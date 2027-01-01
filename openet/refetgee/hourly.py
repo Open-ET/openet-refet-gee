@@ -181,43 +181,34 @@ class Hourly():
     @lazy_property
     def eto(self):
         """Short (grass) reference surface"""
-        self.cn = ee.Number(37.0)
-        cd_day = 0.24
-        g_rn_day = 0.1
-        cd_night = 0.96
-        g_rn_night = 0.5
-
-        # Adjust coefficients for daytime/nighttime
-        # Nighttime is defined as when Rn < 0 (pg 44)
-        self.cd = self.rn.multiply(0).add(cd_day).where(self.rn.lt(0), cd_night)
-        self.g_rn = self.rn.multiply(0).add(g_rn_day).where(self.rn.lt(0), g_rn_night)
-
-        # Soil heat flux (Eqs. 65 and 66)
-        self.g = self.rn.multiply(self.g_rn)
-
-        return ee.Image(self._etsz().rename(['eto']).set('system:time_start', self.time_start))
+        return ee.Image(
+            self._etsz(cn=37.0, cd_day=0.24, cd_night=0.96, g_rn_day=0.1, g_rn_night=0.5)
+            .rename(['eto']).set('system:time_start', self.time_start)
+        )
 
     @lazy_property
     def etr(self):
         """Tall (alfalfa) reference surface"""
-        self.cn = ee.Number(66.0)
-        cd_day = 0.25
-        g_rn_day = 0.04
-        cd_night = 1.7
-        g_rn_night = 0.2
+        return ee.Image(
+            self._etsz(cn=66.0, cd_day=0.25, cd_night=1.7, g_rn_day=0.04, g_rn_night=0.2)
+            .rename(['etr']).set('system:time_start', self.time_start)
+        )
 
-        # Adjust coefficients for daytime/nighttime
-        # Nighttime is defined as when Rn < 0 (pg 44)
-        self.cd = self.rn.multiply(0).add(cd_day).where(self.rn.lt(0), cd_night)
-        self.g_rn = self.rn.multiply(0).add(g_rn_day).where(self.rn.lt(0), g_rn_night)
-
-        # Soil heat flux (Eqs. 65 and 66)
-        self.g = self.rn.multiply(self.g_rn)
-
-        return ee.Image(self._etsz().rename(['etr']).set('system:time_start', self.time_start))
-
-    def _etsz(self):
+    def _etsz(self, cn, cd_day, cd_night, g_rn_day, g_rn_night):
         """Hourly reference ET (Eq. 1)
+
+        Parameters
+        ----------
+        cn : float or ee.Number
+            Numerator constant for reference surface [K mm s3 Mg-1 h-1].
+        cd_day : float or ee.Number
+            Daytime denominator constant for reference surface [s m-1].
+        cd_night : float or ee.Number
+            Nighttime denominator constant for reference surface [s m-1].
+        g_rn_day : float or ee.Number
+            Daytime ratio of soil heat flux to net radiation (G / Rn).
+        g_rn_night : float or ee.Number
+            Nighttime ratio of soil heat flux to net radiation (G / Rn).
 
         Returns
         -------
@@ -225,18 +216,26 @@ class Hourly():
             Standardized reference ET [mm].
 
         """
+        # Adjust coefficients for daytime/nighttime
+        # Nighttime is defined as when Rn < 0 (pg 44)
+        cd = self.rn.multiply(0).add(cd_day).where(self.rn.lt(0), cd_night)
+        g_rn = self.rn.multiply(0).add(g_rn_day).where(self.rn.lt(0), g_rn_night)
+
+        # Soil heat flux (Eqs. 65 and 66)
+        g = self.rn.multiply(g_rn)
+
         return (
             self.tmean.add(273).pow(-1)
-            .multiply(self.u2).multiply(self.vpd).multiply(self.cn).multiply(self.psy)
-            .add(self.es_slope.multiply(self.rn.subtract(self.g)).multiply(0.408))
-            .divide(self.u2.multiply(self.cd).add(1).multiply(self.psy).add(self.es_slope))
+            .multiply(self.u2).multiply(self.vpd).multiply(cn).multiply(self.psy)
+            .add(self.es_slope.multiply(self.rn.subtract(g)).multiply(0.408))
+            .divide(self.u2.multiply(cd).add(1).multiply(self.psy).add(self.es_slope))
         )
         # # CGM - Intentionally leaving expression form of calculation here for reference
         # return self.tmean.expression(
         #     '((0.408 * es_slope * (rn - g)) + (psy * cn * u2 * vpd / (tmean + 273))) / '
         #     '(es_slope + psy * (cd * u2 + 1))',
         #     {
-        #         'cd': self.cd, 'cn': self.cn, 'es_slope': self.es_slope,
+        #         'cd': cd, 'cn': cn, 'es_slope': self.es_slope,
         #         'g': self.g, 'psy': self.psy, 'rn': self.rn, 'tmean': self.tmean,
         #         'u2': self.u2, 'vpd': self.vpd,
         #     }
