@@ -171,6 +171,31 @@ def test_refet_hourly_etsz(surface, expected):
     assert float(output['etsz']) == pytest.approx(expected)
 
 
+def test_refet_hourly_nldas_etr():
+    """Check that the deprecated Hourly.nldas() alias warns and matches nldas2()"""
+    time_start = ee.Date(f'2015-07-01T{int(h_args["time"])}:00:00', 'UTC').millis()
+
+    input_img = (
+        ee.Image.constant([
+            h_args['tmean'], h_args['q_asce'], h_args['rs'] / 0.0036,
+            h_args['uz_x'], h_args['uz_y']
+        ])
+        .rename(['temperature', 'specific_humidity', 'shortwave_radiation', 'wind_u', 'wind_v'])
+        .set('system:time_start', time_start)
+    )
+
+    with pytest.warns(FutureWarning, match='nldas2'):
+        refet = Hourly.nldas(
+            ee.Image(input_img), elev=ee.Number(s_args['elev']),
+            lat=ee.Number(s_args['lat']), lon=ee.Number(s_args['lon']),
+            zw=ee.Number(s_args['zw']), method='asce',
+        )
+
+    output = utils.constant_image_value(refet.etr)
+
+    assert float(output['etr']) == pytest.approx(h_args['etr_asce'])
+
+
 def test_refet_hourly_nldas2_etr():
     """Generate a mock NLDAS-2 image from the test values"""
     time_start = ee.Date(f'2015-07-01T{int(h_args["time"])}:00:00', 'UTC').millis()
@@ -184,7 +209,7 @@ def test_refet_hourly_nldas2_etr():
         .set('system:time_start', time_start)
     )
 
-    refet = Hourly.nldas(
+    refet = Hourly.nldas2(
         ee.Image(input_img), elev=ee.Number(s_args['elev']),
         lat=ee.Number(s_args['lat']), lon=ee.Number(s_args['lon']),
         zw=ee.Number(s_args['zw']), method='asce',

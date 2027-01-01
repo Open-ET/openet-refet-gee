@@ -271,6 +271,33 @@ def test_refet_daily_maca_etr():
     assert float(output['etr']) == pytest.approx(d_args['etr_asce'])
 
 
+def test_refet_daily_nldas_etr():
+    """Check that the deprecated Daily.nldas() alias warns and matches nldas2()"""
+    band_names = [
+        'temperature', 'specific_humidity', 'shortwave_radiation', 'wind_u', 'wind_v'
+    ]
+
+    input_coll = ee.ImageCollection.fromImages([
+        ee.Image.constant([d_args['tmin'], d_args['q_asce'], 0.0, d_args['uz_x'], d_args['uz_y']])
+            .double().rename(band_names)
+            .set({'system:time_start': ee.Date('2015-07-01T00:00:00', 'UTC').millis()}),
+        ee.Image.constant([d_args['tmax'], d_args['q_asce'], d_args['rs'] / 0.0036,
+                           d_args['uz_x'], d_args['uz_y']])
+            .double().rename(band_names)
+            .set({'system:time_start': ee.Date('2015-07-01T12:00:00', 'UTC').millis()})
+    ])
+
+    with pytest.warns(FutureWarning, match='nldas2'):
+        refet = Daily.nldas(
+            input_coll, elev=ee.Number(s_args['elev']),
+            lat=ee.Number(s_args['lat']), zw=ee.Number(s_args['zw']), method='asce',
+        )
+
+    output = utils.constant_image_value(refet.etr)
+
+    assert float(output['etr']) == pytest.approx(d_args['etr_asce'])
+
+
 def test_refet_daily_nldas2_etr():
     """Generate a mock NLDAS-2 image from the test values
 
@@ -291,7 +318,7 @@ def test_refet_daily_nldas2_etr():
             .set({'system:time_start': ee.Date('2015-07-01T12:00:00', 'UTC').millis()})
     ])
 
-    refet = Daily.nldas(
+    refet = Daily.nldas2(
         input_coll, elev=ee.Number(s_args['elev']),
         lat=ee.Number(s_args['lat']), zw=ee.Number(s_args['zw']), method='asce',
     )
@@ -310,7 +337,7 @@ def test_refet_daily_nldas2_eto():
         .filterDate('2017-07-01T06:00:00', '2017-07-02T06:00:00')
     )
     output = utils.get_info(
-        Daily.nldas(input_coll, method='asce').eto
+        Daily.nldas2(input_coll, method='asce').eto
         .reduceRegion(ee.Reducer.first(), geometry=test_point, scale=1)
     )
     expected = utils.get_info(

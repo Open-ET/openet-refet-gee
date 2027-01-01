@@ -1,4 +1,5 @@
 import math
+import warnings
 
 import ee
 
@@ -471,7 +472,18 @@ class Daily():
         )
 
     @classmethod
-    def nldas(cls, input_coll, zw=None, elev=None, lat=None, method='asce', rso_type=None):
+    def nldas(cls, *args, **kwargs):
+        """Deprecated alias for nldas2()."""
+        warnings.warn(
+            'Daily.nldas() is deprecated and will be removed in a future release; '
+            'use Daily.nldas2() instead.',
+            FutureWarning,
+            stacklevel=2,
+        )
+        return cls.nldas2(*args, **kwargs)
+
+    @classmethod
+    def nldas2(cls, input_coll, zw=None, elev=None, lat=None, method='asce', rso_type=None):
         """Initialize daily RefET from a hourly NLDAS-2 image collection
 
         Parameters

@@ -1,4 +1,5 @@
 import math
+import warnings
 
 import ee
 
@@ -240,7 +241,18 @@ class Hourly():
         # )
 
     @classmethod
-    def nldas(cls, input_img, zw=None, elev=None, lat=None, lon=None, method='asce'):
+    def nldas(cls, *args, **kwargs):
+        """Deprecated alias for nldas2()."""
+        warnings.warn(
+            'Hourly.nldas() is deprecated and will be removed in a future release; '
+            'use Hourly.nldas2() instead.',
+            FutureWarning,
+            stacklevel=2,
+        )
+        return cls.nldas2(*args, **kwargs)
+
+    @classmethod
+    def nldas2(cls, input_img, zw=None, elev=None, lat=None, lon=None, method='asce'):
         """Initialize hourly RefET from an NLDAS-2 image
 
         Parameters

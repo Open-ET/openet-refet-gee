@@ -115,7 +115,7 @@ For the daily function, the NLDAS2 collection must be filtered to a single 24 ho
     source_coll = ee.ImageCollection('NASA/NLDAS/FORA0125_H002')\
         .filterDate('2015-07-01', '2015-07-02')
     etr = (
-        openet.refetgee.Daily.nldas(source_coll).etr
+        openet.refetgee.Daily.nldas2(source_coll).etr
         .reduceRegion(reducer=ee.Reducer.first(),
                       geometry=ee.Geometry.Point(-118.77388, 39.4575),
                       scale=1000)
@@ -128,7 +128,7 @@ For the daily function, the NLDAS2 collection must be filtered to a single 24 ho
 
     source_img = ee.Image('NASA/NLDAS/FORA0125_H002/A20150701_2000')
     etr = (
-        openet.refetgee.Hourly.nldas(source_img).etr
+        openet.refetgee.Hourly.nldas2(source_img).etr
         .reduceRegion(reducer=ee.Reducer.first(),
                       geometry=ee.Geometry.Point(-118.77388, 39.4575),
                       scale=1000)
