@@ -22,7 +22,21 @@ def lazy_property(fn):
 
 
 class Hourly():
-    def __init__(self, tmean, ea, rs, uz, zw, elev, lat, lon, doy, time, method='asce'):
+    def __init__(
+            self,
+            tmean,
+            ea,
+            rs,
+            uz,
+            zw,
+            elev,
+            lat,
+            lon,
+            doy,
+            time,
+            method='asce',
+            time_start=None,
+    ):
         """ASCE Hourly Standardized Reference Evapotranspiration (ET)
 
         .. warning:: Cloudiness fraction at night is not being computed per [1]_
@@ -53,6 +67,7 @@ class Hourly():
             Specifies which calculation method to use.
             * 'asce' -- Calculations will follow ASCE-EWRI 2005 [1].
             * 'refet' -- Calculations will follow RefET software.
+        time_start : ee.Number, optional
 
         Raises
         ------
@@ -72,13 +87,10 @@ class Hourly():
 
         """
 
-        if method.lower() not in ['asce', 'refet']:
-            raise ValueError('method must be "asce" or "refet"')
-
-        # Get time_start from tmin
-        # Should time_start be set in init?
-        self.time_start = ee.Image(tmean).get('system:time_start')
-        self.date = ee.Date(self.time_start)
+        if time_start is not None:
+            self.time_start = time_start
+        else:
+            self.time_start = ee.Image(tmean).get('system:time_start')
 
         # Do these all need to be set onto self?
         self.tmean = tmean
@@ -114,13 +126,15 @@ class Hourly():
         self.ra = calcs.ra_hourly(lat=self.lat, lon=self.lon, doy=self.doy, time_mid=time_mid, method=method)
 
         # Clear sky solar radiation
-        if method == 'asce':
+        if method.lower() == 'asce':
             self.rso = calcs.rso_simple(ra=self.ra, elev=self.elev)
-        elif method == 'refet':
+        elif method.lower() == 'refet':
             self.rso = calcs.rso_hourly(
                 ea=self.ea, pair=self.pair, ra=self.ra, doy=self.doy,
                 time_mid=time_mid, lat=self.lat, lon=self.lon, method=method,
             )
+        else:
+            raise ValueError('method must be "asce" or "refet"')
 
         # Cloudiness fraction
         # Intentionally not using time_mid to match Beta value in IN2 file
@@ -209,7 +223,8 @@ class Hourly():
 
         """
         return (
-            self.u2.multiply(self.vpd).multiply(self.cn).multiply(self.psy).divide(self.tmean.add(273))
+            self.tmean.add(273).pow(-1)
+            .multiply(self.u2).multiply(self.vpd).multiply(self.cn).multiply(self.psy)
             .add(self.es_slope.multiply(self.rn.subtract(self.g)).multiply(0.408))
             .divide(self.u2.multiply(self.cd).add(1).multiply(self.psy).add(self.es_slope))
         )
@@ -258,7 +273,7 @@ class Hourly():
             pressure (from elevation).
 
         """
-        image_date = ee.Date(input_img.get('system:time_start'))
+        time_start = input_img.get('system:time_start')
 
         if zw is None:
             zw = ee.Number(10)
@@ -281,9 +296,10 @@ class Hourly():
             elev=elev,
             lat=lat,
             lon=lon,
-            doy=ee.Number(image_date.getRelative('day', 'year')).add(1).double(),
-            time=ee.Number(image_date.get('hour')),
+            doy=ee.Number(ee.Date(time_start).getRelative('day', 'year')).add(1).double(),
+            time=ee.Number(ee.Date(time_start).get('hour')),
             method=method,
+            time_start=time_start,
         )
 
     @classmethod
@@ -320,7 +336,7 @@ class Hourly():
             pressure (from elevation).
 
         """
-        start_date = ee.Date(input_img.get('system:time_start'))
+        time_start = input_img.get('system:time_start')
 
         # Parse the solar radiation input
         if isinstance(rs, ee.Image):
@@ -331,7 +347,7 @@ class Hourly():
               or (isinstance(rs, str) and (rs.upper() in ['NLDAS', 'NLDAS2', 'NLDAS-2']))):
             rs = (
                 ee.ImageCollection('NASA/NLDAS/FORA0125_H002')
-                .filterDate(start_date, start_date.advance(30, 'minute'))
+                .filterDate(ee.Date(time_start), ee.Date(time_start).advance(30, 'minute'))
                 .select(['shortwave_radiation'])
             )
             rs = ee.Image(rs.first()).multiply(0.0036)
@@ -360,9 +376,10 @@ class Hourly():
             elev=elev,
             lat=lat,
             lon=lon,
-            doy=ee.Number(start_date.getRelative('day', 'year')).add(1).double(),
-            time=ee.Number(start_date.get('hour')),
+            doy=ee.Number(ee.Date(time_start).getRelative('day', 'year')).add(1).double(),
+            time=ee.Number(ee.Date(time_start).get('hour')),
             method=method,
+            time_start=time_start,
         )
 
     @classmethod
@@ -399,7 +416,7 @@ class Hourly():
         Actual vapor pressure is computed from dew point temperature.
 
         """
-        start_date = ee.Date(input_img.get('system:time_start'))
+        time_start = input_img.get('system:time_start')
 
         if zw is None:
             zw = ee.Number(10)
@@ -421,9 +438,10 @@ class Hourly():
             elev=elev,
             lat=lat,
             lon=lon,
-            doy=ee.Number(start_date.getRelative('day', 'year')).add(1).double(),
-            time=ee.Number(start_date.get('hour')),
+            doy=ee.Number(ee.Date(time_start).getRelative('day', 'year')).add(1).double(),
+            time=ee.Number(ee.Date(time_start).get('hour')),
             method=method,
+            time_start=time_start,
         )
 
     @classmethod
@@ -472,7 +490,7 @@ class Hourly():
         Actual vapor pressure is computed from dew point temperature.
 
         """
-        start_date = ee.Date(input_img.get('system:time_start'))
+        time_start = input_img.get('system:time_start')
 
         if zw is None:
             zw = ee.Number(10)
@@ -516,7 +534,8 @@ class Hourly():
             elev=elev,
             lat=lat,
             lon=lon,
-            doy=ee.Number(start_date.getRelative('day', 'year')).add(1).double(),
-            time=ee.Number(start_date.get('hour')),
+            doy=ee.Number(ee.Date(time_start).getRelative('day', 'year')).add(1).double(),
+            time=ee.Number(ee.Date(time_start).get('hour')),
             method=method,
+            time_start=time_start,
         )

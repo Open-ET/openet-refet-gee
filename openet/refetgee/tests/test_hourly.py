@@ -273,18 +273,56 @@ def test_refet_hourly_era5_land_fill_edge_cells():
     """Check that the fill_edge_cells flag works for an edge cell along the coast of England"""
     input_img = ee.Image('ECMWF/ERA5_LAND/HOURLY/20150701T20')
     proj = input_img.select([0]).projection()
+    # Walk down the series of three test points
+    # The cell 0.0, 50.8 has data, but everything below that does not
+    # Start with a fill of zero, so all cells should be empty
     output = utils.point_image_value(Hourly.era5_land(input_img, fill_edge_cells=0).etr, xy=[0.0, 50.7], proj=proj)
     assert output['etr'] is None
-    output = utils.point_image_value(Hourly.era5_land(input_img, fill_edge_cells=1).etr, xy=[0.0, 50.7], proj=proj)
-    assert output['etr'] is not None
     output = utils.point_image_value(Hourly.era5_land(input_img, fill_edge_cells=0).etr, xy=[0.0, 50.6], proj=proj)
     assert output['etr'] is None
+    output = utils.point_image_value(Hourly.era5_land(input_img, fill_edge_cells=0).etr, xy=[0.0, 50.5], proj=proj)
+    assert output['etr'] is None
+    # Then fill one cell
+    output = utils.point_image_value(Hourly.era5_land(input_img, fill_edge_cells=1).etr, xy=[0.0, 50.7], proj=proj)
+    assert output['etr'] is not None
     output = utils.point_image_value(Hourly.era5_land(input_img, fill_edge_cells=1).etr, xy=[0.0, 50.6], proj=proj)
     assert output['etr'] is None
-    # TODO: Check if this test is checking the right xy for the buffer distance
-    #   The same test in test_daily is checking [0.0, 50.6]
+    output = utils.point_image_value(Hourly.era5_land(input_img, fill_edge_cells=1).etr, xy=[0.0, 50.5], proj=proj)
+    assert output['etr'] is None
+    # Then fill two cells
     output = utils.point_image_value(Hourly.era5_land(input_img, fill_edge_cells=2).etr, xy=[0.0, 50.7], proj=proj)
     assert output['etr'] is not None
+    output = utils.point_image_value(Hourly.era5_land(input_img, fill_edge_cells=2).etr, xy=[0.0, 50.6], proj=proj)
+    assert output['etr'] is not None
+    output = utils.point_image_value(Hourly.era5_land(input_img, fill_edge_cells=2).etr, xy=[0.0, 50.5], proj=proj)
+    assert output['etr'] is None
 
+
+def test_refet_hourly_time_start():
+    expected_ms = 1435773600000  # 2015-07-01T18:00:00Z
+
+    # Fallback to tmin's system:time_start when time_start=None
+    refet_from_tmin = Hourly(
+        tmean=ee.Image.constant(h_args['tmean']).set('system:time_start', expected_ms),
+        ea=ee.Image.constant(h_args['ea']), rs=ee.Image.constant(h_args['rs']),
+        uz=ee.Image.constant(h_args['uz']), zw=ee.Number(s_args['zw']),
+        elev=ee.Number(s_args['elev']), lat=ee.Number(s_args['lat']), 
+        lon=ee.Number(s_args['lon']), doy=ee.Number(h_args['doy']),
+        time=ee.Number(h_args['time']),
+    )
+    assert utils.get_info(refet_from_tmin.etr.get('system:time_start')) == expected_ms
+
+    # Explicit time_start parameter (overrides missing/different tmin property)
+    refet_explicit = Hourly(
+        tmean=ee.Image.constant(h_args['tmean']),
+        ea=ee.Image.constant(h_args['ea']), rs=ee.Image.constant(h_args['rs']),
+        uz=ee.Image.constant(h_args['uz']), zw=ee.Number(s_args['zw']),
+        elev=ee.Number(s_args['elev']), lat=ee.Number(s_args['lat']),
+        lon=ee.Number(s_args['lon']), doy=ee.Number(h_args['doy']),
+        time=ee.Number(h_args['time']), time_start=ee.Number(expected_ms),
+    )
+    assert utils.get_info(refet_explicit.etr.get('system:time_start')) == expected_ms
+    assert utils.get_info(refet_explicit.eto.get('system:time_start')) == expected_ms
+    
 
 # TODO: Add a test for using the default Rs when one is not provided

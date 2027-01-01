@@ -22,6 +22,8 @@ The raw input data is available `here <https://www.usbr.gov/pn-bin/daily.pl?stat
     import ee
     import openet.refetgee
 
+    ee.Initialize()
+
     # Unit conversions
     tmin_c = (66.65 - 32) * (5.0 / 9)                          # F -> C
     tmax_c = (102.80 - 32) * (5.0 / 9)                         # F -> C
@@ -32,16 +34,16 @@ The raw input data is available `here <https://www.usbr.gov/pn-bin/daily.pl?stat
     lat = 39.4575                                              # degrees
 
     etr = openet.refetgee.Daily(
-        tmin=ee.Number(tmin_c),
-        tmax=ee.Number(tmax_c),
-        ea=ee.Number(ea),
-        rs=ee.Number(rs),
-        uz=ee.Number(uz),
+        tmin=ee.Image.constant(tmin_c),
+        tmax=ee.Image.constant(tmax_c),
+        ea=ee.Image.constant(ea),
+        rs=ee.Image.constant(rs),
+        uz=ee.Image.constant(uz),
         zw=ee.Number(3),
         elev=ee.Number(1208.5),
         lat=ee.Number(lat),
         doy=ee.Number(182),
-    ).etr.getInfo()
+    ).etr.reduceRegion(ee.Reducer.first(), ee.Geometry.Point(-119, lat), scale=1).getInfo()
 
     print('ETr: {:.2f} mm'.format(float(etr['etr'])))
 
@@ -58,6 +60,8 @@ The raw input data is available `here <https://www.usbr.gov/pn-bin/instant.pl?st
     import ee
     import openet.refetgee
 
+    ee.Initialize()
+
     # Unit conversions
     tmean_c = (91.80 - 32) * (5.0 / 9)  # F -> C
     ea = 1.20                           # kPa
@@ -67,17 +71,17 @@ The raw input data is available `here <https://www.usbr.gov/pn-bin/instant.pl?st
     lon = -118.77388                    # degrees
 
     etr = openet.refetgee.Hourly(
-        tmean=ee.Number(tmean_c),
-        ea=ee.Number(ea),
-        rs=ee.Number(rs),
-        uz=ee.Number(uz),
+        tmean=ee.Image.constant(tmean_c),
+        ea=ee.Image.constant(ea),
+        rs=ee.Image.constant(rs),
+        uz=ee.Image.constant(uz),
         zw=ee.Number(3),
         elev=ee.Number(1208.5),
         lat=ee.Number(lat),
         lon=ee.Number(lon),
         doy=ee.Number(182),
         time=ee.Number(18),
-    ).etr.getInfo()
+    ).etr.reduceRegion(ee.Reducer.first(), ee.Geometry.Point(lon, lat), scale=1).getInfo()
 
     print('ETr: {:.2f} mm'.format(float(etr['etr'])))
 
@@ -87,9 +91,6 @@ GRIDMET
 A helper function for computing daily ETo and ETr for `GRIDMET <http://www.climatologylab.org/gridmet.html>`__ images is available.
 
 .. code-block:: console
-
-    import ee
-    import openet.refetgee
 
     source_img = ee.Image(ee.ImageCollection('IDAHO_EPSCOR/GRIDMET').first())
     etr = (
@@ -111,9 +112,6 @@ For the daily function, the NLDAS2 collection must be filtered to a single 24 ho
 
 .. code-block:: console
 
-    import ee
-    import openet.refetgee
-
     source_coll = ee.ImageCollection('NASA/NLDAS/FORA0125_H002')\
         .filterDate('2015-07-01', '2015-07-02')
     etr = (
@@ -127,9 +125,6 @@ For the daily function, the NLDAS2 collection must be filtered to a single 24 ho
     print('ETr: {:.2f} mm'.format(float(etr['etr'])))
 
 .. code-block:: console
-
-    import ee
-    import openet.refetgee
 
     source_img = ee.Image('NASA/NLDAS/FORA0125_H002/A20150701_2000')
     etr = (
@@ -151,9 +146,6 @@ For the daily function, the CFSv2 collection must be filtered to a single 24 hou
 
 .. code-block:: console
 
-    import ee
-    import openet.refetgee
-
     source_coll = ee.ImageCollection('NOAA/CFSV2/FOR6H').filterDate('2015-07-01', '2015-07-02')
     etr = (
         openet.refetgee.Daily.cfsv2(source_coll).etr
@@ -174,9 +166,6 @@ For the daily function, the RTMA collection must be filtered to a single 24 hour
 
 .. code-block:: console
 
-    import ee
-    import openet.refetgee
-
     source_coll = ee.ImageCollection('NOAA/NWS/RTMA').filterDate('2015-07-01', '2015-07-02')
     etr = (
         openet.refetgee.Daily.rtma(source_coll).etr
@@ -189,9 +178,6 @@ For the daily function, the RTMA collection must be filtered to a single 24 hour
     print('ETr: {:.2f} mm'.format(float(etr['etr'])))
 
 .. code-block:: console
-
-    import ee
-    import openet.refetgee
 
     source_img = ee.Image('NOAA/NWS/RTMA/2015070120')
     etr = (
@@ -213,9 +199,6 @@ For the daily function, the ERA5-Land collection must be filtered to a single 24
 
 .. code-block:: console
 
-    import ee
-    import openet.refetgee
-
     source_coll = ee.ImageCollection('ECMWF/ERA5_LAND/HOURLY')\
         .filterDate('2015-07-01', '2015-07-02')
     etr = (
@@ -229,9 +212,6 @@ For the daily function, the ERA5-Land collection must be filtered to a single 24
     print('ETr: {:.2f} mm'.format(float(etr['etr'])))
 
 .. code-block:: console
-
-    import ee
-    import openet.refetgee
 
     source_img = ee.Image('ECMWF/ERA5_LAND/HOURLY/20150701T20')
     etr = (

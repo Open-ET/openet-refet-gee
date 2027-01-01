@@ -22,7 +22,22 @@ def lazy_property(fn):
 
 
 class Daily():
-    def __init__(self, tmax, tmin, ea, rs, uz, zw, elev, lat, doy, method='asce', rso_type=None, rso=None):
+    def __init__(
+            self,
+            tmax,
+            tmin,
+            ea,
+            rs,
+            uz,
+            zw,
+            elev,
+            lat,
+            doy,
+            method='asce',
+            rso_type=None,
+            rso=None,
+            time_start=None,
+    ):
         """ASCE Daily Standardized Reference Evapotranspiration (ET)
 
         Arguments
@@ -58,6 +73,7 @@ class Daily():
         rso : ee.Image, ee.Number, or None, optional
             Clear sky solar radiation [MJ m-2 day-1] (the default is None).
             Only used if rso_type == 'array'.
+        time_start : ee.Number, optional
 
         Raises
         ------
@@ -87,10 +103,10 @@ class Daily():
             # Check that rso is an ee.Image or ee.Number?
             pass
 
-        # Get time_start from tmin
-        # Should time_start be set in init?
-        self.time_start = ee.Image(tmin).get('system:time_start')
-        self.date = ee.Date(self.time_start)
+        if time_start is not None:
+            self.time_start = time_start
+        else:
+            self.time_start = ee.Image(tmin).get('system:time_start')
 
         # Do these all need to be set onto self?
         self.tmax = tmax
@@ -196,7 +212,8 @@ class Daily():
 
         """
         return (
-            self.u2.multiply(self.vpd).multiply(self.cn).multiply(self.psy).divide(self.tmean.add(273))
+            self.tmean.add(273).pow(-1)
+            .multiply(self.u2).multiply(self.vpd).multiply(self.cn).multiply(self.psy)
             .add(self.es_slope.multiply(self.rn).multiply(0.408))
             .divide(self.u2.multiply(self.cd).add(1).multiply(self.psy).add(self.es_slope))
         )
@@ -347,7 +364,7 @@ class Daily():
             and air pressure (from elevation).
 
         """
-        image_date = ee.Date(input_img.get('system:time_start'))
+        time_start = input_img.get('system:time_start')
 
         if zw is None:
             zw = ee.Number(10)
@@ -368,9 +385,10 @@ class Daily():
             zw=zw,
             elev=elev,
             lat=lat,
-            doy=ee.Number(image_date.getRelative('day', 'year')).add(1).double(),
+            doy=ee.Number(ee.Date(time_start).getRelative('day', 'year')).add(1).double(),
             method=method,
             rso_type=rso_type,
+            time_start=time_start,
         )
 
     @classmethod
@@ -410,7 +428,7 @@ class Daily():
         Wind speed from east and north vector components m s-1.
 
         """
-        image_date = ee.Date(input_img.get('system:time_start'))
+        time_start = input_img.get('system:time_start')
 
         # TODO: CHECK MACA transform (Why the difference?)
         # maca_transform = [0.04163593073593073, 0, -124.7722,
@@ -446,9 +464,10 @@ class Daily():
             zw=zw,
             elev=elev,
             lat=lat,
-            doy=ee.Number(image_date.getRelative('day', 'year')).add(1).double(),
+            doy=ee.Number(ee.Date(time_start).getRelative('day', 'year')).add(1).double(),
             method=method,
             rso_type=rso_type,
+            time_start=time_start,
         )
 
     @classmethod
@@ -488,7 +507,7 @@ class Daily():
 
         """
         input_coll = ee.ImageCollection(input_coll)
-        image_date = ee.Date(ee.Image(input_coll.first()).get('system:time_start'))
+        time_start = ee.Image(input_coll.first()).get('system:time_start')
 
         if zw is None:
             zw = ee.Number(10)
@@ -517,9 +536,10 @@ class Daily():
             zw=zw,
             elev=elev,
             lat=lat,
-            doy=ee.Number(image_date.getRelative('day', 'year')).add(1).double(),
+            doy=ee.Number(ee.Date(time_start).getRelative('day', 'year')).add(1).double(),
             method=method,
             rso_type=rso_type,
+            time_start=time_start,
         )
 
     @classmethod
@@ -558,7 +578,7 @@ class Daily():
 
         """
         input_coll = ee.ImageCollection(input_coll)
-        image_date = ee.Date(ee.Image(input_coll.first()).get('system:time_start'))
+        time_start = ee.Image(input_coll.first()).get('system:time_start')
 
         cfsv2_crs = 'EPSG:4326'
         # Transform for 2011 to Present
@@ -596,9 +616,10 @@ class Daily():
             zw=zw,
             elev=elev,
             lat=lat,
-            doy=ee.Number(image_date.getRelative('day', 'year')).add(1).double(),
+            doy=ee.Number(ee.Date(time_start).getRelative('day', 'year')).add(1).double(),
             method=method,
             rso_type=rso_type,
+            time_start=time_start,
         )
 
     @classmethod
@@ -639,7 +660,7 @@ class Daily():
 
         """
         input_coll = ee.ImageCollection(input_coll)
-        start_date = ee.Date(ee.Image(input_coll.first()).get('system:time_start'))
+        time_start = ee.Image(input_coll.first()).get('system:time_start')
 
         # Parse the solar radiation input
         if isinstance(rs, ee.Image):
@@ -649,14 +670,14 @@ class Daily():
         elif (rs is None) or (isinstance(rs, str) and rs.upper() in ['GRIDMET']):
             rs_coll = (
                 ee.ImageCollection('IDAHO_EPSCOR/GRIDMET')
-                .filterDate(start_date, start_date.advance(1, 'day'))
+                .filterDate(ee.Date(time_start), ee.Date(time_start).advance(1, 'day'))
                 .select(['srad'])
             )
             rs = ee.Image(rs_coll.first()).multiply(0.0864)
         elif (isinstance(rs, str) and rs.upper() in ['NLDAS', 'NLDAS2', 'NLDAS-2']):
             rs_coll = (
                 ee.ImageCollection('NASA/NLDAS/FORA0125_H002')
-                .filterDate(start_date, start_date.advance(1, 'day'))
+                .filterDate(ee.Date(time_start), ee.Date(time_start).advance(1, 'day'))
                 .select(['shortwave_radiation'])
             )
             # TODO: Check this unit conversion
@@ -694,9 +715,10 @@ class Daily():
             zw=zw,
             elev=elev,
             lat=lat,
-            doy=ee.Number(start_date.getRelative('day', 'year')).add(1).double(),
+            doy=ee.Number(ee.Date(time_start).getRelative('day', 'year')).add(1).double(),
             method=method,
             rso_type=rso_type,
+            time_start=time_start,
         )
 
     @classmethod
@@ -736,7 +758,7 @@ class Daily():
 
         """
         input_coll = ee.ImageCollection(input_coll)
-        start_date = ee.Date(ee.Image(input_coll.first()).get('system:time_start'))
+        time_start = ee.Image(input_coll.first()).get('system:time_start')
 
         if zw is None:
             zw = ee.Number(10)
@@ -762,9 +784,10 @@ class Daily():
             zw=zw,
             elev=elev,
             lat=lat,
-            doy=ee.Number(start_date.getRelative('day', 'year')).add(1).double(),
+            doy=ee.Number(ee.Date(time_start).getRelative('day', 'year')).add(1).double(),
             method=method,
             rso_type=rso_type,
+            time_start=time_start,
         )
 
     @classmethod
@@ -816,8 +839,7 @@ class Daily():
 
         """
         input_coll = ee.ImageCollection(input_coll)
-        start_date = ee.Date(ee.Image(input_coll.first()).get('system:time_start'))
-        # proj = input_coll.first().select([0]).projection()
+        time_start = ee.Image(input_coll.first()).get('system:time_start')
 
         if zw is None:
             zw = ee.Number(10)
@@ -844,11 +866,13 @@ class Daily():
         # Fill any masked pixels along the edge of the land mask
         # This will fill most coastal pixels and any small holes
         if fill_edge_cells:
+            proj = input_coll.first().select([0]).projection()
+
             def fill(image):
-                img = ee.Image(image)
+                img = ee.Image(image).setDefaultProjection(proj)
                 return img.unmask(
                     img.reduceNeighborhood('mean', ee.Kernel.square(fill_edge_cells), 'kernel', False)
-                    .reproject(img.projection())
+                    .reproject(proj)
                 )
             tmax = fill(tmax)
             tmin = fill(tmin)
@@ -865,9 +889,10 @@ class Daily():
             zw=zw,
             elev=elev,
             lat=lat,
-            doy=ee.Number(start_date.getRelative('day', 'year')).add(1).double(),
+            doy=ee.Number(ee.Date(time_start).getRelative('day', 'year')).add(1).double(),
             method=method,
             rso_type=rso_type,
+            time_start=time_start,
         )
 
     # @classmethod
@@ -887,7 +912,7 @@ class Daily():
     #     PRISM can only be used to compute Hargreaves PET.
     #
     #     """
-    #     image_date = ee.Date(input_img.get('system:time_start'))
+    #     time_start = input_img.get('system:time_start')
     #
     #     if lat is None:
     #         lat = ee.Image('projects/earthengine-legacy/assets/'
@@ -910,6 +935,7 @@ class Daily():
     #         zw=2,
     #         elev=0,
     #         lat=lat,
-    #         doy=ee.Number(image_date.getRelative('day', 'year')).add(1).double(),
+    #         doy=ee.Number(ee.Date(time_start).getRelative('day', 'year')).add(1).double(),
     #         method='asce',
+    #         time_start=time_start,
     #     )
